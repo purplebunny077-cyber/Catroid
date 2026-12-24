@@ -273,6 +273,24 @@ public final class SensorHandler implements SensorEventListener, SensorCustomEve
 		VisualDetectionHandler.removeListener(instance);
 	}
 
+	/** PC aqui é Android rodando num computador: Chromebook, emulador ou Google Play Games */
+	private static boolean ehPc() {
+		Context context = CatroidApplication.getAppContext();
+		if (android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+				.getBoolean("setting_uwu_simular_pc", false)) {
+			return true;
+		}
+		android.content.pm.PackageManager pm = context.getPackageManager();
+		String aparelho = android.os.Build.HARDWARE + " " + android.os.Build.FINGERPRINT;
+		return pm.hasSystemFeature("org.chromium.arc")
+				|| pm.hasSystemFeature("org.chromium.arc.device_management")
+				|| pm.hasSystemFeature("com.google.android.play.feature.HPE_EXPERIENCE")
+				|| !pm.hasSystemFeature("android.hardware.touchscreen")
+				|| aparelho.contains("goldfish")
+				|| aparelho.contains("ranchu")
+				|| aparelho.contains("vbox");
+	}
+
 	@NonNull
 	public static Object getSensorValue(Sensors sensor) {
 		Double gamepadButtonValue = GamepadButtonSensors.gamepadButtonSensorValue(sensor);
@@ -282,6 +300,9 @@ public final class SensorHandler implements SensorEventListener, SensorCustomEve
 		Double gamepadStickValue = GamepadStickSensors.gamepadStickSensorValue(sensor);
 		if (gamepadStickValue != null) {
 			return gamepadStickValue;
+		}
+		if (sensor == Sensors.DEVICE_IS_PC) {
+			return ehPc() ? 1d : 0d;
 		}
 		if (instance.sensorManager == null) {
 			return 0d;
