@@ -202,8 +202,8 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
         mainMenuBinding = ActivityMainMenuBinding.inflate(layoutInflater)
         setContentView(mainMenuBinding.root)
         setSupportActionBar(findViewById(R.id.toolbar))
-        supportActionBar?.setIcon(R.drawable.pc_toolbar_icon)
-        supportActionBar?.setTitle(R.string.app_name)
+        supportActionBar?.setDisplayShowHomeEnabled(false)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
         setShowProgressBar(true)
 
