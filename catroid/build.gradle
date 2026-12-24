@@ -48,9 +48,9 @@ repositories {
 }
 
 ext {
-    appId = 'org.catrobat.catroid'
-    appName = '@string/app_name'
-    manifestAppName = '@string/app_name'
+    appId = 'com.uwucode.app'
+        appName = 'uwucode'
+    manifestAppName = 'uwucode'
     manifestAppIcon = '@mipmap/ic_launcher'
 
     defaultGoogleServerClientId =
