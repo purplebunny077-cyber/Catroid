@@ -31,8 +31,10 @@ import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 import com.badlogic.gdx.graphics.g2d.ParticleEmitter;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Polygon;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.EventListener;
@@ -276,6 +278,22 @@ public class Look extends Image {
 		particleEffect.update(Gdx.graphics.getDeltaTime());
 	}
 
+	private final Vector3 centroNaTela = new Vector3();
+
+	/** false só quando o objeto está inteiro fora da câmera */
+	private boolean estaNaCamera(Batch batch) {
+		float[] p = batch.getProjectionMatrix().val;
+		if (p[Matrix4.M30] != 0 || p[Matrix4.M31] != 0 || p[Matrix4.M32] != 0) {
+			return true;
+		}
+		centroNaTela.set(getX() + getOriginX(), getY() + getOriginY(), 0);
+		centroNaTela.mul(batch.getTransformMatrix()).prj(batch.getProjectionMatrix());
+		float raio = (float) Math.hypot(getWidth() * getScaleX(), getHeight() * getScaleY()) / 2f;
+		float raioX = raio * (float) Math.hypot(p[Matrix4.M00], p[Matrix4.M01]);
+		float raioY = raio * (float) Math.hypot(p[Matrix4.M10], p[Matrix4.M11]);
+		return Math.abs(centroNaTela.x) - raioX <= 1f && Math.abs(centroNaTela.y) - raioY <= 1f;
+	}
+
 	@Override
 	public synchronized void draw(Batch batch, float parentAlpha) {
 		if (!isParticleEffectPaused) {
@@ -295,7 +313,7 @@ public class Look extends Image {
 		batch.setShader(shader);
 		super.setVisible(alpha != 0.0f);
 
-		if (isLookVisible() && this.getDrawable() != null) {
+		if (isLookVisible() && this.getDrawable() != null && estaNaCamera(batch)) {
 			super.draw(batch, this.alpha);
 		}
 		batch.setShader(null);
