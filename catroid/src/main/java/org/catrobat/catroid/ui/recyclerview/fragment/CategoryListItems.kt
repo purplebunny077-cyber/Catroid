@@ -576,7 +576,8 @@ class CategoryListItems {
             R.string.formula_editor_sensor_loudness,
             R.string.formula_editor_function_touched,
             R.string.formula_editor_sensor_stage_width,
-            R.string.formula_editor_sensor_stage_height
+            R.string.formula_editor_sensor_stage_height,
+            R.string.formula_editor_sensor_device_is_pc
         )
         private val OBJECT_COLOR_COLLISION = listOf(
             R.string.formula_editor_function_collides_with_color,
