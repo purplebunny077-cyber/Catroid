@@ -51,6 +51,7 @@ import android.widget.LinearLayout;
 
 import org.catrobat.catroid.ProjectManager;
 import org.catrobat.catroid.R;
+import org.catrobat.catroid.common.LookData;
 import org.catrobat.catroid.common.ScreenValues;
 import org.catrobat.catroid.content.Project;
 import org.catrobat.catroid.content.Scope;
@@ -222,6 +223,7 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 
 		bitmapOptions = new BitmapFactory.Options();
 		bitmapOptions.inPreferredConfig = Bitmap.Config.ARGB_8888;
+		bitmapOptions.inSampleSize = LookData.getQualidade();
 
 		setBackground();
 		mostrarOutrosObjetos();
@@ -290,8 +292,8 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 			v.setScaleType(ImageView.ScaleType.CENTER);
 			v.setTranslationX(x * layoutWidthRatio);
 			v.setTranslationY(-y * layoutHeightRatio);
-			v.setScaleX(tamanho / 100);
-			v.setScaleY(tamanho / 100);
+			v.setScaleX(tamanho / 100 * bitmapOptions.inSampleSize);
+			v.setScaleY(tamanho / 100 * bitmapOptions.inSampleSize);
 			frameLayout.addView(v);
 		}
 	}
@@ -347,8 +349,9 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 				visualPlacementBitmap.getWidth(),
 				visualPlacementBitmap.getHeight(), matrix, true);
 
-		Bitmap scaledBitmap = Bitmap.createScaledBitmap(visualPlacementBitmap, (int) (visualPlacementBitmap.getWidth() * layoutWidthRatio),
-				(int) (visualPlacementBitmap.getHeight() * layoutHeightRatio), true);
+		Bitmap scaledBitmap = Bitmap.createScaledBitmap(visualPlacementBitmap,
+				Math.max(1, (int) (visualPlacementBitmap.getWidth() * layoutWidthRatio)),
+				Math.max(1, (int) (visualPlacementBitmap.getHeight() * layoutHeightRatio)), true);
 
 		imageView.setImageBitmap(scaledBitmap);
 		imageView.setScaleType(ImageView.ScaleType.CENTER);
@@ -363,13 +366,9 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 		xCoord = translateX * layoutWidthRatio;
 		yCoord = translateY * layoutHeightRatio;
 
-		if (scaleX > 0.01) {
-			imageView.setScaleX(scaleX);
-		}
-
-		if (scaleY > 0.01) {
-			imageView.setScaleY(scaleY);
-		}
+		float fator = isText || currentSprite.getLookList().isEmpty() ? 1 : bitmapOptions.inSampleSize;
+		imageView.setScaleX((scaleX > 0.01 ? scaleX : 1) * fator);
+		imageView.setScaleY((scaleY > 0.01 ? scaleY : 1) * fator);
 		frameLayout.addView(imageView);
 	}
 
