@@ -22,7 +22,12 @@
  */
 package org.catrobat.catroid.ui
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
@@ -84,6 +89,7 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        instalarCaixaPreta()
 
         SettingsFragment.setToChosenLanguage(this)
 
@@ -103,6 +109,64 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
 
         surveyCampaign = Survey(this)
         surveyCampaign?.showSurvey(this)
+        mostrarCaixaPreta()
+    }
+
+    private fun instalarCaixaPreta() {
+        if (caixaPretaInstalada) return
+        caixaPretaInstalada = true
+        val prefs = applicationContext.getSharedPreferences("caixa_preta", Context.MODE_PRIVATE)
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, erro ->
+            prefs.edit()
+                .putString("erro", Log.getStackTraceString(erro).take(3000))
+                .putLong("quando", System.currentTimeMillis())
+                .commit()
+            anterior?.uncaughtException(thread, erro)
+        }
+    }
+
+    private fun mostrarCaixaPreta() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val saida = manager.getHistoricalProcessExitReasons(packageName, 0, 5).firstOrNull {
+            it.reason == ApplicationExitInfo.REASON_CRASH ||
+                it.reason == ApplicationExitInfo.REASON_CRASH_NATIVE ||
+                it.reason == ApplicationExitInfo.REASON_ANR ||
+                it.reason == ApplicationExitInfo.REASON_LOW_MEMORY ||
+                it.reason == ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE ||
+                it.reason == ApplicationExitInfo.REASON_SIGNALED
+        } ?: return
+
+        val prefs = getSharedPreferences("caixa_preta", Context.MODE_PRIVATE)
+        if (saida.timestamp <= prefs.getLong("visto", 0L)) return
+        prefs.edit().putLong("visto", saida.timestamp).apply()
+
+        val motivo = when (saida.reason) {
+            ApplicationExitInfo.REASON_CRASH -> "Erro no código"
+            ApplicationExitInfo.REASON_CRASH_NATIVE -> "Erro nativo (parte em C/C++)"
+            ApplicationExitInfo.REASON_ANR -> "O app travou e parou de responder"
+            ApplicationExitInfo.REASON_LOW_MEMORY -> "Faltou memória no celular"
+            ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Uso excessivo de recursos"
+            else -> "Fechado pelo sistema (pode ser falta de memória)"
+        }
+        var texto = "Motivo: $motivo\nMemória usada: ${saida.rss / 1024} MB\n" +
+            "Detalhe: ${saida.description ?: "nenhum"} (${saida.status})"
+        if (saida.reason == ApplicationExitInfo.REASON_CRASH &&
+            Math.abs(saida.timestamp - prefs.getLong("quando", 0L)) < 60_000L
+        ) {
+            texto += "\n\n" + prefs.getString("erro", "")
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Caixa-preta: o app fechou sozinho")
+            .setMessage(texto)
+            .setPositiveButton("Copiar") { _, _ ->
+                val area = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                area.setPrimaryClip(ClipData.newPlainText("caixa-preta", texto))
+            }
+            .setNegativeButton(R.string.ok, null)
+            .show()
     }
 
     private fun showTermsOfUseDialog() {
@@ -352,6 +416,8 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
 
     companion object {
         val TAG = MainMenuActivity::class.java.simpleName
+
+        private var caixaPretaInstalada = false
 
         @JvmField
         var surveyCampaign: Survey? = null
