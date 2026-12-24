@@ -40,9 +40,9 @@ import org.catrobat.catroid.io.StorageOperations;
 import org.catrobat.catroid.sensing.CollisionInformation;
 import org.catrobat.catroid.utils.ImageEditing;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.io.Serializable;
 
 import androidx.annotation.NonNull;
@@ -208,15 +208,22 @@ public class LookData implements Cloneable, Nameable, Serializable {
 		}
 		BitmapFactory.Options options = new BitmapFactory.Options();
 		options.inSampleSize = qualidade;
+		options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+		options.inPremultiplied = false;
 		Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
 		if (bitmap == null) {
 			return null;
 		}
-		ByteArrayOutputStream saida = new ByteArrayOutputStream();
-		bitmap.compress(Bitmap.CompressFormat.PNG, 100, saida);
+		if (bitmap.getConfig() != Bitmap.Config.ARGB_8888) {
+			bitmap.recycle();
+			return null;
+		}
+		Pixmap reduzido = new Pixmap(bitmap.getWidth(), bitmap.getHeight(), Pixmap.Format.RGBA8888);
+		ByteBuffer pixels = reduzido.getPixels();
+		bitmap.copyPixelsToBuffer(pixels);
+		pixels.rewind();
 		bitmap.recycle();
-		byte[] bytes = saida.toByteArray();
-		return new Pixmap(bytes, 0, bytes.length);
+		return reduzido;
 	}
 
 	@VisibleForTesting
