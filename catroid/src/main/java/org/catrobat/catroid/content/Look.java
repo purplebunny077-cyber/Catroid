@@ -182,6 +182,10 @@ public class Look extends Image {
 		// We use Y-down, libgdx Y-up. This is the fix for accurate y-axis detection
 		y = (getHeight() - 1) - y;
 
+		if (pixmap == null && lookData != null) {
+			pixmap = lookData.getPixmap();
+		}
+
 		if (x >= 0 && x < getWidth() && y >= 0 && y < getHeight()
 				&& ((pixmap != null && ((pixmap.getPixel((int) x, (int) y) & 0x000000FF) > 10)))) {
 			EventWrapper event = new EventWrapper(new EventId(EventId.TAP), false);
@@ -365,20 +369,34 @@ public class Look extends Image {
 			setDrawable(null);
 			return;
 		}
-		pixmap = lookData.getPixmap();
-		if (pixmap != null) {
-			float newX = getX() - (pixmap.getWidth() - getWidth()) / 2f;
-			float newY = getY() - (pixmap.getHeight() - getHeight()) / 2f;
-			setSize(pixmap.getWidth(), pixmap.getHeight());
-			setPosition(newX, newY);
-			setOrigin(getWidth() / 2f, getHeight() / 2f);
-			TextureRegion region = lookData.getTextureRegion();
-			TextureRegionDrawable drawable = new TextureRegionDrawable(region);
-			setDrawable(drawable);
-			flipLookDataIfNeeded(getRotationMode());
-			if (refreshShader) {
-				refreshShader();
+		int largura = 0;
+		int altura = 0;
+		if (LookData.getQualidade() > 1 && lookData.getFile() != null) {
+			int[] medida = lookData.getMeasure();
+			largura = medida[0];
+			altura = medida[1];
+		}
+		if (largura > 0 && altura > 0) {
+			pixmap = null;
+		} else {
+			pixmap = lookData.getPixmap();
+			if (pixmap == null) {
+				return;
 			}
+			largura = pixmap.getWidth();
+			altura = pixmap.getHeight();
+		}
+		float newX = getX() - (largura - getWidth()) / 2f;
+		float newY = getY() - (altura - getHeight()) / 2f;
+		setSize(largura, altura);
+		setPosition(newX, newY);
+		setOrigin(getWidth() / 2f, getHeight() / 2f);
+		TextureRegion region = lookData.getTextureRegion();
+		TextureRegionDrawable drawable = new TextureRegionDrawable(region);
+		setDrawable(drawable);
+		flipLookDataIfNeeded(getRotationMode());
+		if (refreshShader) {
+			refreshShader();
 		}
 	}
 
