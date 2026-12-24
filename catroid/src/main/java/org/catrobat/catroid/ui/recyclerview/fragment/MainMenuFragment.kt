@@ -32,14 +32,12 @@ import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearSnapHelper
-import androidx.recyclerview.widget.PagerSnapHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.catrobat.catroid.ProjectManager
 import org.catrobat.catroid.R
 import org.catrobat.catroid.common.Constants
-import org.catrobat.catroid.common.FlavoredConstants.CATEGORY_URL
 import org.catrobat.catroid.common.FlavoredConstants.DEFAULT_ROOT_DIRECTORY
 import org.catrobat.catroid.common.ProjectData
 import org.catrobat.catroid.databinding.FragmentMainMenuBinding
@@ -51,14 +49,8 @@ import org.catrobat.catroid.stage.StageActivity
 import org.catrobat.catroid.ui.EdgeToEdge
 import org.catrobat.catroid.ui.ProjectActivity
 import org.catrobat.catroid.ui.ProjectListActivity
-import org.catrobat.catroid.ui.WebViewActivity
 import org.catrobat.catroid.ui.dialogs.NewProjectDialogFragment
-import org.catrobat.catroid.ui.recyclerview.CategoryTitleCallback
-import org.catrobat.catroid.ui.recyclerview.FeaturedProjectCallback
-import org.catrobat.catroid.ui.recyclerview.IndicatorDecoration
 import org.catrobat.catroid.ui.recyclerview.ProjectListener
-import org.catrobat.catroid.ui.recyclerview.adapter.CategoriesAdapter
-import org.catrobat.catroid.ui.recyclerview.adapter.FeaturedProjectsAdapter
 import org.catrobat.catroid.ui.recyclerview.adapter.HorizontalProjectsAdapter
 import org.catrobat.catroid.ui.recyclerview.viewmodel.MainFragmentViewModel
 import org.catrobat.catroid.utils.FileMetaDataExtractor
@@ -73,15 +65,11 @@ import java.io.File
 class MainMenuFragment : Fragment(),
     ProjectListener,
     View.OnClickListener,
-    FeaturedProjectCallback,
-    CategoryTitleCallback,
     ProjectLoadListener {
 
     var currentProject: String? = null
     private lateinit var projectsAdapter: HorizontalProjectsAdapter
     private val viewModel: MainFragmentViewModel by viewModel()
-    private val featuredProjectsAdapter: FeaturedProjectsAdapter by inject()
-    private val categoriesAdapter: CategoriesAdapter by inject()
     private val projectManager: ProjectManager by inject()
     private var _binding: FragmentMainMenuBinding? = null
     private val binding get() = _binding!!
@@ -111,55 +99,16 @@ class MainMenuFragment : Fragment(),
             progressBar.setVisibleOrGone(show)
         })
 
-        setupFeaturedProjectsRV()
-        setupCategoriesRV()
-        setupViewVisibility()
-
         binding.editProject.setOnClickListener(this)
         binding.newProjectFloatingActionButton.setOnClickListener(this)
         binding.myProjectsTextView.setOnClickListener(this)
         binding.projectImageView.setOnClickListener(this)
         binding.playProject.setOnClickListener(this)
-        binding.exploreShareTextView.setOnClickListener(this)
 
         setFragment(this)
 
         setupProjectsRV()
         viewModel.setIsLoading(false)
-    }
-
-    private fun setupCategoriesRV() {
-        binding.categoriesRecyclerView.setHasFixedSize(true)
-        categoriesAdapter.apply {
-            setOnProjectClickCallback(this@MainMenuFragment)
-            setOnCategoryTitleClickCallback(this@MainMenuFragment)
-        }.let {
-            binding.categoriesRecyclerView.adapter = it
-        }
-    }
-
-    private fun setupViewVisibility() {
-        viewModel.connectionStatusAndFeaturedProjectsAndProjectCategoriesLiveData()
-            .observe(viewLifecycleOwner, Observer {
-                val isConnectionActive = it.first
-                val featuredProjectsList = it.second
-                val projectsCategoriesList = it.third
-
-                val showNoInternetLayout = !isConnectionActive &&
-                    (featuredProjectsList.isNullOrEmpty() || projectsCategoriesList.isNullOrEmpty())
-                binding.noInternetLayout.setVisibleOrGone(showNoInternetLayout)
-                if (showNoInternetLayout) {
-                    return@Observer
-                }
-
-                binding.categoriesRecyclerView.setVisibleOrGone(!showNoInternetLayout)
-
-                featuredProjectsAdapter.setItems(featuredProjectsList)
-                binding.featuredProjectsRecyclerView.setVisibleOrGone(featuredProjectsList.isNotEmpty())
-                binding.featuredProjectsRecyclerView.itemsCount = featuredProjectsList.size
-
-                categoriesAdapter.setItems(projectsCategoriesList)
-            })
     }
 
     private fun setupProjectsRV() {
@@ -176,24 +125,8 @@ class MainMenuFragment : Fragment(),
         })
     }
 
-    private fun setupFeaturedProjectsRV() {
-        featuredProjectsAdapter.setCallback(this@MainMenuFragment)
-        binding.featuredProjectsRecyclerView.apply {
-            setHasFixedSize(true)
-            if (itemDecorationCount == 0) {
-                addItemDecoration(IndicatorDecoration(requireContext()))
-            }
-            adapter = featuredProjectsAdapter
-            onFlingListener = null
-        }.run {
-            PagerSnapHelper().attachToRecyclerView(binding.featuredProjectsRecyclerView)
-            resumeAutoScroll()
-        }
-    }
-
     override fun onResume() {
         super.onResume()
-        viewModel.registerNetworkCallback()
         viewModel.setIsLoading(false)
         viewModel.update()
         val projectName = requireActivity().intent.getStringExtra(Constants.EXTRA_PROJECT_NAME)
@@ -202,11 +135,6 @@ class MainMenuFragment : Fragment(),
             loadDownloadedProject(projectName)
         }
         refreshData()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        viewModel.unregisterNetworkCallback()
     }
 
     private fun setAndLoadCurrentProject(myProjects: List<ProjectData>) {
@@ -318,28 +246,7 @@ class MainMenuFragment : Fragment(),
                 viewModel.setIsLoading(true)
                 startActivity(Intent(activity, ProjectListActivity::class.java))
             }
-
-            R.id.exploreShareTextView -> {
-                viewModel.setIsLoading(true)
-                openWebView(Constants.BASE_APP_URL_HTTPS)
-            }
         }
-    }
-
-    override fun onFeatureProjectClicked(projectUrl: String) {
-        openWebView(projectUrl)
-    }
-
-    override fun onCategoryTitleClicked(categoryId: String) {
-        val categoryUrl = CATEGORY_URL.plus(categoryId)
-        openWebView(categoryUrl)
-    }
-
-    private fun openWebView(url: String?) {
-        val webViewActivityIntent = Intent(activity, WebViewActivity::class.java)
-        webViewActivityIntent.putExtra(WebViewActivity.INTENT_PARAMETER_URL, url)
-        viewModel.setIsLoading(true)
-        startActivity(webViewActivityIntent)
     }
 
     companion object {
