@@ -364,7 +364,7 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 	}
 
 	@Override
-		public boolean onTouch(View view, MotionEvent event) {
+			public boolean onTouch(View view, MotionEvent event) {
 		int acao = event.getActionMasked();
 		if (acao == MotionEvent.ACTION_DOWN) {
 			movendoCamera = false;
@@ -373,12 +373,20 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 			float meioX = (event.getX(0) + event.getX(1)) / 2;
 			float meioY = (event.getY(0) + event.getY(1)) / 2;
 			if (!movendoCamera || acao == MotionEvent.ACTION_POINTER_DOWN) {
-				camX = meioX - frameLayout.getTranslationX();
-				camY = meioY - frameLayout.getTranslationY();
+				camX = meioX + frameLayout.getScrollX();
+				camY = meioY + frameLayout.getScrollY();
 				movendoCamera = true;
 			} else if (acao == MotionEvent.ACTION_MOVE) {
-				frameLayout.setTranslationX(meioX - camX);
-				frameLayout.setTranslationY(meioY - camY);
+				int rolarX = (int) (camX - meioX);
+				int rolarY = (int) (camY - meioY);
+				frameLayout.scrollTo(rolarX, rolarY);
+				for (int i = 0; i < frameLayout.getChildCount(); i++) {
+					View filho = frameLayout.getChildAt(i);
+					if (filho != imageView) {
+						filho.setTranslationX(rolarX);
+						filho.setTranslationY(rolarY);
+					}
+				}
 			}
 			return true;
 		}
@@ -386,8 +394,7 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 			return true;
 		}
 		return visualPlacementTouchListener.onTouch(imageView, event, this);
-	}
-
+		}
 	@Override
 	protected void onStart() {
 		super.onStart();
