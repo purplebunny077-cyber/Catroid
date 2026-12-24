@@ -37,6 +37,7 @@ import org.catrobat.catroid.content.bricks.ArduinoSendDigitalValueBrick
 import org.catrobat.catroid.content.bricks.ArduinoSendPWMValueBrick
 import org.catrobat.catroid.content.bricks.ArcBrick
 import org.catrobat.catroid.content.bricks.AskBrick
+import org.catrobat.catroid.content.bricks.UwuDialogBrick
 import org.catrobat.catroid.content.bricks.AskSpeechBrick
 import org.catrobat.catroid.content.bricks.AssertEqualsBrick
 import org.catrobat.catroid.content.bricks.AssertUserListsBrick
@@ -580,6 +581,7 @@ open class CategoryBricksFactory {
         looksBrickList.add(HideBrick())
         looksBrickList.add(ShowBrick())
         looksBrickList.add(AskBrick(context.getString(R.string.brick_ask_default_question)))
+        looksBrickList.add(UwuDialogBrick(context.getString(R.string.brick_uwu_dialog_padrao)))
         if (!isBackgroundSprite) {
             looksBrickList.add(SayBubbleBrick(context.getString(R.string.brick_say_bubble_default_value)))
             looksBrickList.add(
@@ -1244,6 +1246,7 @@ open class CategoryBricksFactory {
 
         when (brick) {
             is AskBrick -> category = res.getString(R.string.category_looks)
+            is UwuDialogBrick -> category = res.getString(R.string.category_looks)
             is AskSpeechBrick -> category = res.getString(R.string.category_sound)
             is FaceNameTrainBrick -> category = res.getString(R.string.category_device)
             is LookRequestBrick -> category = res.getString(R.string.category_looks)
