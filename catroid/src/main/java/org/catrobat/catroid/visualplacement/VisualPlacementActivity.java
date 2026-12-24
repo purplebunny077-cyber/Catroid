@@ -53,9 +53,13 @@ import org.catrobat.catroid.ProjectManager;
 import org.catrobat.catroid.R;
 import org.catrobat.catroid.common.ScreenValues;
 import org.catrobat.catroid.content.Project;
+import org.catrobat.catroid.content.Scope;
+import org.catrobat.catroid.content.Script;
 import org.catrobat.catroid.content.Sprite;
+import org.catrobat.catroid.content.bricks.Brick;
+import org.catrobat.catroid.content.bricks.PlaceAtBrick;
+import org.catrobat.catroid.content.bricks.SetSizeToBrick;
 import org.catrobat.catroid.ui.BaseCastActivity;
-import org.catrobat.catroid.utils.ProjectManagerExtensionsKt;
 import org.catrobat.catroid.utils.Resolution;
 import org.catrobat.catroid.utils.ToastUtil;
 
@@ -220,10 +224,11 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 		bitmapOptions.inPreferredConfig = Bitmap.Config.ARGB_8888;
 
 		setBackground();
+		mostrarOutrosObjetos();
 		showMovableImageView();
 
 		toolbar.bringToFront();
-				View raiz = (View) frameLayout.getParent();
+		View raiz = (View) frameLayout.getParent();
 		frameLayout.setClipChildren(false);
 		((ViewGroup) raiz).setClipChildren(false);
 		raiz.setOnTouchListener(this);
@@ -231,16 +236,63 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 
 	private void setBackground() {
 		try {
-			Bitmap backgroundBitmap = ProjectManagerExtensionsKt.getProjectBitmap(projectManager);
-			Bitmap scaledBackgroundBitmap = Bitmap.createScaledBitmap(backgroundBitmap,
-					(int) (backgroundBitmap.getWidth() * layoutWidthRatio),
-					(int) (backgroundBitmap.getHeight() * layoutHeightRatio), true);
-			Drawable backgroundDrawable = new BitmapDrawable(getResources(), scaledBackgroundBitmap);
-			backgroundDrawable.setColorFilter(Color.parseColor("#6F000000"), PorterDuff.Mode.SRC_ATOP);
-
-			frameLayout.setBackground(backgroundDrawable);
+			Sprite fundo = projectManager.getCurrentlyEditedScene().getBackgroundSprite();
+			Bitmap b = BitmapFactory.decodeFile(
+					fundo.getLookList().get(0).getFile().getAbsolutePath(), bitmapOptions);
+			b = Bitmap.createScaledBitmap(b, (int) (b.getWidth() * layoutWidthRatio),
+					(int) (b.getHeight() * layoutHeightRatio), true);
+			Drawable d = new BitmapDrawable(getResources(), b);
+			d.setColorFilter(Color.parseColor("#6F000000"), PorterDuff.Mode.SRC_ATOP);
+			frameLayout.setBackground(d);
 		} catch (Exception e) {
 			frameLayout.setBackgroundColor(Color.WHITE);
+		}
+	}
+
+	private void mostrarOutrosObjetos() {
+		Sprite fundo = projectManager.getCurrentlyEditedScene().getBackgroundSprite();
+		for (Sprite s : projectManager.getCurrentlyEditedScene().getSpriteList()) {
+			if (s == fundo || s == projectManager.getCurrentSprite() || s.getLookList().isEmpty()) {
+				continue;
+			}
+			float x = 0;
+			float y = 0;
+			float tamanho = 100;
+			boolean achouPosicao = false;
+			Scope escopo = new Scope(projectManager.getCurrentProject(), s, null);
+			for (Script roteiro : s.getScriptList()) {
+				for (Brick bloco : roteiro.getBrickList()) {
+					try {
+						if (!achouPosicao && bloco instanceof PlaceAtBrick) {
+							PlaceAtBrick p = (PlaceAtBrick) bloco;
+							x = p.getFormulaWithBrickField(Brick.BrickField.X_POSITION).interpretFloat(escopo);
+							y = p.getFormulaWithBrickField(Brick.BrickField.Y_POSITION).interpretFloat(escopo);
+							achouPosicao = true;
+						}
+						if (bloco instanceof SetSizeToBrick) {
+							tamanho = ((SetSizeToBrick) bloco)
+									.getFormulaWithBrickField(Brick.BrickField.SIZE).interpretFloat(escopo);
+						}
+					} catch (Exception e) {
+						ToastUtil.showError(this, e.toString());
+					}
+				}
+			}
+			Bitmap b = BitmapFactory.decodeFile(
+					s.getLookList().get(0).getFile().getAbsolutePath(), bitmapOptions);
+			if (b == null) {
+				continue;
+			}
+			b = Bitmap.createScaledBitmap(b, Math.max(1, (int) (b.getWidth() * layoutWidthRatio)),
+					Math.max(1, (int) (b.getHeight() * layoutHeightRatio)), true);
+			ImageView v = new ImageView(this);
+			v.setImageBitmap(b);
+			v.setScaleType(ImageView.ScaleType.CENTER);
+			v.setTranslationX(x * layoutWidthRatio);
+			v.setTranslationY(-y * layoutHeightRatio);
+			v.setScaleX(tamanho / 100);
+			v.setScaleY(tamanho / 100);
+			frameLayout.addView(v);
 		}
 	}
 
@@ -364,7 +416,7 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 	}
 
 	@Override
-			public boolean onTouch(View view, MotionEvent event) {
+	public boolean onTouch(View view, MotionEvent event) {
 		int acao = event.getActionMasked();
 		if (acao == MotionEvent.ACTION_DOWN) {
 			movendoCamera = false;
@@ -382,7 +434,7 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 				frameLayout.scrollTo(rolarX, rolarY);
 				for (int i = 0; i < frameLayout.getChildCount(); i++) {
 					View filho = frameLayout.getChildAt(i);
-					if (filho != imageView) {
+					if (!(filho instanceof ImageView)) {
 						filho.setTranslationX(rolarX);
 						filho.setTranslationY(rolarY);
 					}
@@ -394,7 +446,8 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 			return true;
 		}
 		return visualPlacementTouchListener.onTouch(imageView, event, this);
-		}
+	}
+
 	@Override
 	protected void onStart() {
 		super.onStart();
