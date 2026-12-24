@@ -34,6 +34,14 @@
         android:title="Qualidade" />
 
     <ListPreference
+        android:defaultValue="0"
+        android:entries="@array/uwu_clones_nomes"
+        android:entryValues="@array/uwu_clones_valores"
+        android:key="setting_uwu_clones"
+        android:summary="%s"
+        android:title="Limite de clones" />
+
+    <ListPreference
         android:defaultValue="false"
         android:key="setting_multilingual"
         android:summary="@string/preference_description_language"
