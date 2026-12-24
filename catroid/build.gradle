@@ -56,7 +56,7 @@ ext {
     defaultGoogleServerClientId =
             '427226922034-r016ige5kb30q9vflqbt1h0i3arng8u1.apps.googleusercontent.com'
 
-    projectVersion = "2.0"
+    projectVersion = "3.0"
     gdxVersion = "1.13.0"
     mockitoVersion = '5.14.2'
     mockkVersion = "1.14.7"
