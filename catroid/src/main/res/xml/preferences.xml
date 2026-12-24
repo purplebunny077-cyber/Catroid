@@ -26,6 +26,14 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <ListPreference
+        android:defaultValue="1"
+        android:entries="@array/uwu_qualidade_nomes"
+        android:entryValues="@array/uwu_qualidade_valores"
+        android:key="setting_uwu_qualidade"
+        android:summary="%s"
+        android:title="Qualidade" />
+
+    <ListPreference
         android:defaultValue="false"
         android:key="setting_multilingual"
         android:summary="@string/preference_description_language"
