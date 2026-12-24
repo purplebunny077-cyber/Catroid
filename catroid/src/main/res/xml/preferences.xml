@@ -41,6 +41,12 @@
         android:summary="%s"
         android:title="Limite de clones" />
 
+    <CheckBoxPreference
+        android:defaultValue="false"
+        android:key="setting_uwu_simular_pc"
+        android:summary="Faz o dispositivo_é_PC valer verdadeiro, para testar"
+        android:title="Simular PC" />
+
     <ListPreference
         android:defaultValue="false"
         android:key="setting_multilingual"
