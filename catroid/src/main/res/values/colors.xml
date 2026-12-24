@@ -24,7 +24,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Toolbar and Bottombar Colors -->
-    <color name="toolbar_background">#002B3B</color>
+    <color name="toolbar_background">#1E1926</color>
     <color name="toolbar_icons">@color/solid_white</color>
 
     <!-- Text Colors -->
@@ -32,39 +32,39 @@
     <color name="checkbox_and_radio_button_description">@color/solid_white</color>
     <color name="dialog_title_and_text_view">@color/solid_white</color>
     <color name="view_holder_headline">@color/solid_white</color>
-    <color name="view_holder_item_title">#aadbf0</color>
+    <color name="view_holder_item_title">#F2E9F0</color>
     <color name="view_holder_item_details">@color/solid_white</color>
     <color name="spinner_icon_and_inactive_elements">@color/solid_white</color>
 
     <!-- Backgrounds -->
-    <color name="app_background">#04222C</color>
-    <color name="button_background">#00475E</color>
-    <color name="advertising_button_background">#00ACC1</color>
-    <color name="button_bottom_bar">#00475E</color>
-    <color name="button_border_top">#4D7F8F</color>
+    <color name="app_background">#121018</color>
+    <color name="button_background">#2A2233</color>
+    <color name="advertising_button_background">#B8447F</color>
+    <color name="button_bottom_bar">#2A2233</color>
+    <color name="button_border_top">#5A4466</color>
 
     <!-- Accent Colors -->
-    <color name="accent">#A8DFF4</color>
-    <color name="brick_field_highlight">#33B5E5</color>
-    <color name="snackbar">#FF33B5E5</color>
-    <color name="separator">#51656C</color>
-    <color name="action_button">#ffab08</color>
+    <color name="accent">#F08CBF</color>
+    <color name="brick_field_highlight">#E0559E</color>
+    <color name="snackbar">#FFB8447F</color>
+    <color name="separator">#3D3349</color>
+    <color name="action_button">#E0559E</color>
 
     <!-- Formula Editor Colors -->
     <color name="formula_editor_icon">#FFF</color>
     <color name="formula_editor_text">#FFF</color>
-    <color name="formula_editor_compute_button">#008B96</color>
-    <color name="formula_editor_compute_button_pressed">#00A6B3</color>
-    <color name="formula_editor_delete_button">#FFAB08</color>
-    <color name="formula_editor_delete_button_pressed">#FFC953</color>
-    <color name="formula_editor_toggle_functions_button">#008B96</color>
-    <color name="formula_editor_toggle_functions_button_pressed">#00A6B3</color>
-    <color name="formula_editor_category_button">#008B96</color>
-    <color name="formula_editor_category_button_pressed">#00A6B3</color>
-    <color name="formula_editor_symbol_button">#FFAB08</color>
-    <color name="formula_editor_symbol_button_pressed">#FFC953</color>
-    <color name="formula_editor_number_button">#004156</color>
-    <color name="formula_editor_number_button_pressed">#00536B</color>
+    <color name="formula_editor_compute_button">#8A3A68</color>
+    <color name="formula_editor_compute_button_pressed">#A84A80</color>
+    <color name="formula_editor_delete_button">#E0559E</color>
+    <color name="formula_editor_delete_button_pressed">#EC80B6</color>
+    <color name="formula_editor_toggle_functions_button">#8A3A68</color>
+    <color name="formula_editor_toggle_functions_button_pressed">#A84A80</color>
+    <color name="formula_editor_category_button">#8A3A68</color>
+    <color name="formula_editor_category_button_pressed">#A84A80</color>
+    <color name="formula_editor_symbol_button">#E0559E</color>
+    <color name="formula_editor_symbol_button_pressed">#EC80B6</color>
+    <color name="formula_editor_number_button">#2A2233</color>
+    <color name="formula_editor_number_button_pressed">#3D3349</color>
 
     <!-- Material Design Colors -->
     <color name="solid_black">#000</color>
@@ -79,7 +79,7 @@
     <color name="terms_of_use_text_color">@color/orange</color>
 
     <!-- Stage Dialog Colors -->
-    <color name="stage_dialog_maximize_button_background">#CC00475E</color>
+    <color name="stage_dialog_maximize_button_background">#CC2A2233</color>
     <color name="stage_dialog_share_embroidery_button_background">#CCCB709F</color>
 
     <!-- Scratch Converter Colors -->
@@ -93,12 +93,12 @@
     <color name="pocketmusic_even_dusk">#BDBDBD</color>
 
     <!-- Bluetooth Colors -->
-    <color name="bluetooth_device_color">#AADBF0</color>
+    <color name="bluetooth_device_color">#F2E9F0</color>
 
     <!-- Icon Colors -->
     <color name="landing_page_icons">@color/accent</color>
     <color name="project_icons">@color/accent</color>
-    <color name="stage_icons_pressed">#e3f9fd</color>
+    <color name="stage_icons_pressed">#FBE3EF</color>
 
     <color name="seekBarBackgroundTint">#FFA3A3A3</color>
     <!-- override the color of ColorPickerPreviewActivity toolbar -->
@@ -136,5 +136,5 @@
      <color name="brick_color_black">#323331</color>
      <color name="brick_color_winered">#910D06</color>
      <color name="brick_color_raspberry">#aa274e</color>
-     <color name="miui_warning_text">#AADBF0</color>
+     <color name="miui_warning_text">#F2E9F0</color>
 </resources>
