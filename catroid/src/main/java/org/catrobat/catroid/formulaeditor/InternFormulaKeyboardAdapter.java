@@ -602,6 +602,8 @@ public class InternFormulaKeyboardAdapter {
 				return buildDoubleParameterFunction(Functions.COLOR_TOUCHES_COLOR, STRING, "#ff0000", STRING, "#ff0000");
 			case R.string.formula_editor_listening_language_sensor:
 				return buildSensor(Sensors.SPEECH_RECOGNITION_LANGUAGE);
+			case R.string.formula_editor_sensor_device_is_pc:
+				return buildSensor(Sensors.DEVICE_IS_PC);
 			case R.string.formula_editor_sensor_stage_width:
 				return buildSensor(Sensors.STAGE_WIDTH);
 			case R.string.formula_editor_sensor_stage_height:
