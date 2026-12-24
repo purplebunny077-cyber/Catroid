@@ -34,17 +34,20 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.thoughtworks.xstream.annotations.XStreamAsAttribute;
 
+import org.catrobat.catroid.CatroidApplication;
 import org.catrobat.catroid.content.bricks.Brick;
 import org.catrobat.catroid.io.StorageOperations;
 import org.catrobat.catroid.sensing.CollisionInformation;
 import org.catrobat.catroid.utils.ImageEditing;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
+import android.preference.PreferenceManager;
 
 public class LookData implements Cloneable, Nameable, Serializable {
 
@@ -167,11 +170,53 @@ public class LookData implements Cloneable, Nameable, Serializable {
 		return file.hashCode() + super.hashCode();
 	}
 
+	private transient int qualidadeUsada;
+
+	/** 1 = Alta, 2 = Média, 4 = Baixa */
+	public static int getQualidade() {
+		try {
+			return Integer.parseInt(PreferenceManager
+					.getDefaultSharedPreferences(CatroidApplication.getAppContext())
+					.getString("setting_uwu_qualidade", "1"));
+		} catch (Exception e) {
+			return 1;
+		}
+	}
+
 	public TextureRegion getTextureRegion() {
+		int qualidade = getQualidade();
+		if (textureRegion != null && qualidadeUsada != 0 && qualidadeUsada != qualidade) {
+			textureRegion.getTexture().dispose();
+			textureRegion = null;
+		}
 		if (textureRegion == null) {
-			textureRegion = new TextureRegion(new Texture(getPixmap()));
+			Pixmap menor = qualidade > 1 ? carregarReduzido(qualidade) : null;
+			if (menor != null) {
+				textureRegion = new TextureRegion(new Texture(menor));
+				menor.dispose();
+			} else {
+				textureRegion = new TextureRegion(new Texture(getPixmap()));
+			}
+			qualidadeUsada = qualidade;
 		}
 		return textureRegion;
+	}
+
+	private Pixmap carregarReduzido(int qualidade) {
+		if (file == null) {
+			return null;
+		}
+		BitmapFactory.Options options = new BitmapFactory.Options();
+		options.inSampleSize = qualidade;
+		Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath(), options);
+		if (bitmap == null) {
+			return null;
+		}
+		ByteArrayOutputStream saida = new ByteArrayOutputStream();
+		bitmap.compress(Bitmap.CompressFormat.PNG, 100, saida);
+		bitmap.recycle();
+		byte[] bytes = saida.toByteArray();
+		return new Pixmap(bytes, 0, bytes.length);
 	}
 
 	@VisibleForTesting
