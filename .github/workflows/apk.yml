@@ -11,8 +11,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Trocar nome
+        run: find catroid/src/main/res -name 'strings*.xml' -exec sed -i -E 's/Pocket ?Code/uwucode/g' {} +
       - run: chmod +x gradlew
-      - run: ./gradlew assembleCatroidDebug --stacktrace
+      - run: ./gradlew assembleCatroidDebug
       - uses: actions/upload-artifact@v4
         with:
           name: apk
