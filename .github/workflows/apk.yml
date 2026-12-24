@@ -12,7 +12,18 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Trocar nome
-        run: find catroid/src/main/res -name 'strings*.xml' -exec sed -i -E 's/Pocket ?Code/uwucode/g' {} +
+        run: |
+          find catroid -path '*/res/values*' -name '*.xml' -exec sed -i -E 's/Pocket( |\xc2\xa0|&#160;|\\u00[Aa]0)?Code/uwucode/g' {} +
+      - name: Trocar icone
+        run: |
+          test -f icone.png
+          find catroid/src -path '*/res/mipmap*' \( -name 'ic_launcher.*' -o -name 'ic_launcher_round.*' \) -delete
+          RES=catroid/src/main/res
+          mkdir -p $RES/mipmap-xxxhdpi $RES/mipmap-anydpi-v26
+          for n in ic_launcher ic_launcher_round uwu_icone; do cp icone.png $RES/mipmap-xxxhdpi/$n.png; done
+          for n in ic_launcher ic_launcher_round; do
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/uwu_icone"/><foreground android:drawable="@android:color/transparent"/></adaptive-icon>' > $RES/mipmap-anydpi-v26/$n.xml
+          done
       - run: chmod +x gradlew
       - run: ./gradlew assembleCatroidDebug
       - uses: actions/upload-artifact@v4
