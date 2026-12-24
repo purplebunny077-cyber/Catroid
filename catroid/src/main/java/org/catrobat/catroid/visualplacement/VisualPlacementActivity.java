@@ -125,6 +125,9 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 	private float layoutWidthRatio;
 	private float layoutHeightRatio;
 	private VisualPlacementTouchListener visualPlacementTouchListener;
+	private boolean movendoCamera;
+	private float camX;
+	private float camY;
 
 	@Override
 	public boolean onCreateOptionsMenu(Menu menu) {
@@ -220,8 +223,10 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 		showMovableImageView();
 
 		toolbar.bringToFront();
-		frameLayout.setOnTouchListener(this);
-	}
+				View raiz = (View) frameLayout.getParent();
+		frameLayout.setClipChildren(false);
+		((ViewGroup) raiz).setClipChildren(false);
+		raiz.setOnTouchListener(this);
 
 	private void setBackground() {
 		try {
@@ -358,7 +363,27 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 	}
 
 	@Override
-	public boolean onTouch(View view, MotionEvent event) {
+		public boolean onTouch(View view, MotionEvent event) {
+		int acao = event.getActionMasked();
+		if (acao == MotionEvent.ACTION_DOWN) {
+			movendoCamera = false;
+		}
+		if (event.getPointerCount() >= 2) {
+			float meioX = (event.getX(0) + event.getX(1)) / 2;
+			float meioY = (event.getY(0) + event.getY(1)) / 2;
+			if (!movendoCamera || acao == MotionEvent.ACTION_POINTER_DOWN) {
+				camX = meioX - frameLayout.getTranslationX();
+				camY = meioY - frameLayout.getTranslationY();
+				movendoCamera = true;
+			} else if (acao == MotionEvent.ACTION_MOVE) {
+				frameLayout.setTranslationX(meioX - camX);
+				frameLayout.setTranslationY(meioY - camY);
+			}
+			return true;
+		}
+		if (movendoCamera) {
+			return true;
+		}
 		return visualPlacementTouchListener.onTouch(imageView, event, this);
 	}
 
