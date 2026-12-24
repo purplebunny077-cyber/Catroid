@@ -277,6 +277,7 @@ public class InternToExternGenerator {
 				R.string.formula_editor_sensor_stage_width);
 		INTERN_EXTERN_LANGUAGE_CONVERTER_MAP.put(Sensors.STAGE_HEIGHT.name(),
 				R.string.formula_editor_sensor_stage_height);
+		INTERN_EXTERN_LANGUAGE_CONVERTER_MAP.put(Sensors.DEVICE_IS_PC.name(), R.string.formula_editor_sensor_device_is_pc);
 		INTERN_EXTERN_LANGUAGE_CONVERTER_MAP.put(Sensors.TIMER.name(), R.string.formula_editor_sensor_timer);
 		INTERN_EXTERN_LANGUAGE_CONVERTER_MAP.put(Sensors.DATE_YEAR.name(), R.string.formula_editor_sensor_date_year);
 		INTERN_EXTERN_LANGUAGE_CONVERTER_MAP.put(Sensors.DATE_MONTH.name(), R.string.formula_editor_sensor_date_month);
