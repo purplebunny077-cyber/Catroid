@@ -78,7 +78,16 @@ public class LookData implements Cloneable, Nameable, Serializable {
 
 	private boolean isWebRequest = false;
 
+	/** Preenchido só em clones: a imagem é a mesma do objeto original */
+	private transient LookData original;
+
 	public LookData() {
+	}
+
+	public LookData copiaParaClone() {
+		LookData copia = new LookData(name, file);
+		copia.original = original != null ? original : this;
+		return copia;
 	}
 
 	public LookData(String name, @NonNull File file) {
@@ -127,6 +136,12 @@ public class LookData implements Cloneable, Nameable, Serializable {
 	}
 
 	public void dispose() {
+		if (original != null) {
+			// a textura é do original; um clone não pode apagá-la
+			textureRegion = null;
+			pixmap = null;
+			return;
+		}
 		if (pixmap != null) {
 			pixmap.dispose();
 			pixmap = null;
@@ -172,8 +187,20 @@ public class LookData implements Cloneable, Nameable, Serializable {
 
 	private transient int qualidadeUsada;
 
+	private static int qualidadeGuardada = 1;
+	private static long qualidadeLidaEm = 0;
+
 	/** 1 = Alta, 2 = Média, 4 = Baixa */
 	public static int getQualidade() {
+		long agora = System.currentTimeMillis();
+		if (agora - qualidadeLidaEm > 1000) {
+			qualidadeGuardada = lerQualidade();
+			qualidadeLidaEm = agora;
+		}
+		return qualidadeGuardada;
+	}
+
+	private static int lerQualidade() {
 		try {
 			return Integer.parseInt(PreferenceManager
 					.getDefaultSharedPreferences(CatroidApplication.getAppContext())
@@ -184,6 +211,13 @@ public class LookData implements Cloneable, Nameable, Serializable {
 	}
 
 	public TextureRegion getTextureRegion() {
+		if (original != null) {
+			TextureRegion base = original.getTextureRegion();
+			if (textureRegion == null || textureRegion.getTexture() != base.getTexture()) {
+				textureRegion = new TextureRegion(base);
+			}
+			return textureRegion;
+		}
 		int qualidade = getQualidade();
 		if (textureRegion != null && qualidadeUsada != 0 && qualidadeUsada != qualidade) {
 			textureRegion.getTexture().dispose();
@@ -232,6 +266,9 @@ public class LookData implements Cloneable, Nameable, Serializable {
 	}
 
 	public Pixmap getPixmap() {
+		if (pixmap == null && original != null) {
+			return original.getPixmap();
+		}
 		if (pixmap == null) {
 			try {
 				pixmap = new Pixmap(Gdx.files.absolute(file.getAbsolutePath()));
