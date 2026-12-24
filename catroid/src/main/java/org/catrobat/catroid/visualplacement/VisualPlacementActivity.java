@@ -227,6 +227,7 @@ public class VisualPlacementActivity extends BaseCastActivity implements View.On
 		frameLayout.setClipChildren(false);
 		((ViewGroup) raiz).setClipChildren(false);
 		raiz.setOnTouchListener(this);
+	}
 
 	private void setBackground() {
 		try {
