@@ -113,7 +113,7 @@ public class SpriteController {
 		sprite.setActionFactory(spriteToCopy.getActionFactory());
 
 		for (LookData look : spriteToCopy.getLookList()) {
-			sprite.getLookList().add(new LookData(look.getName(), look.getFile()));
+			sprite.getLookList().add(look.copiaParaClone());
 		}
 
 		sprite.getSoundList().addAll(spriteToCopy.getSoundList());
