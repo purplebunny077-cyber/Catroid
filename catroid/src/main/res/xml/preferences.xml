@@ -48,6 +48,7 @@
         android:title="Simular PC" />
 
     <org.catrobat.catroid.uwu.UwuPluginsPreference
+        android:key="setting_uwu_plugins_tela"
         android:persistent="false"
         android:summary="Importar e apagar plugins"
         android:title="Plugins" />
