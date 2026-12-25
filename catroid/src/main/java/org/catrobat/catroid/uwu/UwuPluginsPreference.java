@@ -45,6 +45,18 @@ public class UwuPluginsPreference extends Preference {
 
 	@Override
 	protected void onClick() {
+		try {
+			abrir();
+		} catch (Throwable erro) {
+			new AlertDialog.Builder(getContext())
+					.setTitle("Erro nos plugins")
+					.setMessage(android.util.Log.getStackTraceString(erro))
+					.setPositiveButton("OK", null)
+					.show();
+		}
+	}
+
+	private void abrir() {
 		final Activity activity = activity();
 		if (activity == null) {
 			return;
