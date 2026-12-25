@@ -4,4 +4,7 @@
     <string name="brick_uwu_dialog_label">Diálogo</string>
     <string name="brick_uwu_dialog_velocidade">velocidade</string>
     <string name="brick_uwu_dialog_padrao">Olá mundo</string>
+    <string name="uwu_addons_importar">Importar addon</string>
+    <string name="uwu_addons_ver">Ver e apagar addons</string>
+    <string name="uwu_plugins_projeto">Plugins do projeto</string>
 </resources>
