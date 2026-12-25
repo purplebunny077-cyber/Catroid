@@ -116,10 +116,35 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
         if (caixaPretaInstalada) return
         caixaPretaInstalada = true
         val prefs = applicationContext.getSharedPreferences("caixa_preta", Context.MODE_PRIVATE)
-        val anterior = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { thread, erro ->
+        fun gravarPorCima() {
+            val anterior = Thread.getDefaultUncaughtExceptionHandler()
+            if (anterior is Gravador) return
+            Thread.setDefaultUncaughtExceptionHandler(Gravador(prefs, anterior))
+        }
+        gravarPorCima()
+        // cada tela troca o registrador de erros ao abrir; recoloca o nosso depois
+        application.registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: android.app.Activity, estado: Bundle?) = gravarPorCima()
+            override fun onActivityStarted(activity: android.app.Activity) = gravarPorCima()
+            override fun onActivityResumed(activity: android.app.Activity) = gravarPorCima()
+            override fun onActivityPaused(activity: android.app.Activity) = Unit
+            override fun onActivityStopped(activity: android.app.Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: android.app.Activity, estado: Bundle) = Unit
+            override fun onActivityDestroyed(activity: android.app.Activity) = Unit
+        })
+    }
+
+    private class Gravador(
+        private val prefs: android.content.SharedPreferences,
+        private val anterior: Thread.UncaughtExceptionHandler?
+    ) : Thread.UncaughtExceptionHandler {
+        override fun uncaughtException(thread: Thread, erro: Throwable) {
+            var causa = erro
+            while (causa.cause != null && causa.cause !== causa) causa = causa.cause!!
             prefs.edit()
-                .putString("erro", Log.getStackTraceString(erro).take(3000))
+                .putString("erro", "CAUSA: $causa\n" +
+                    causa.stackTrace.take(12).joinToString("\n") + "\n\n" +
+                    Log.getStackTraceString(erro).take(2000))
                 .putLong("quando", System.currentTimeMillis())
                 .commit()
             anterior?.uncaughtException(thread, erro)
