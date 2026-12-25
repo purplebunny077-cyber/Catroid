@@ -1,41 +1,47 @@
 package org.catrobat.catroid.content.actions;
 
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.TextView;
 
 import com.badlogic.gdx.scenes.scene2d.Action;
 
+import org.catrobat.catroid.ProjectManager;
 import org.catrobat.catroid.content.Scope;
 import org.catrobat.catroid.formulaeditor.Formula;
 import org.catrobat.catroid.stage.StageActivity;
+import org.catrobat.catroid.uwu.UwuAnimacao;
+import org.catrobat.catroid.uwu.UwuTextoView;
+
+import java.io.File;
 
 /** Mostra uma caixa de diálogo e segura o script até a pessoa tocar. */
 public class UwuDialogAction extends Action {
 
 	/** Caixa que está na tela agora; só existe uma por vez */
-	private static TextView caixaAtual;
+	private static View caixaAtual;
 
 	private Scope scope;
 	private Formula texto;
 	private Formula velocidade;
-	private boolean porPalavra;
+	private String estilo;
+	private String fonte;
 
 	private boolean iniciado;
 	private volatile boolean terminado;
-	private TextView caixa;
+	private View caixa;
 
-	public void configurar(Scope scope, Formula texto, Formula velocidade, boolean porPalavra) {
+	public void configurar(Scope scope, Formula texto, Formula velocidade, String estilo,
+			String fonte) {
+		this.fonte = fonte;
 		this.scope = scope;
 		this.texto = texto;
 		this.velocidade = velocidade;
-		this.porPalavra = porPalavra;
+		this.estilo = estilo;
 	}
 
 	@Override
@@ -53,13 +59,16 @@ public class UwuDialogAction extends Action {
 			iniciado = true;
 			final String mensagem = lerTexto();
 			final long intervalo = lerIntervalo();
-			final TextView nova = new TextView(activity);
+			UwuAnimacao animacao = "por letra".equals(estilo) || "por palavra".equals(estilo)
+					? null : UwuAnimacao.carregar(estilo);
+			final UwuTextoView nova = new UwuTextoView(activity, mensagem,
+					"por palavra".equals(estilo), intervalo, animacao, carregarFonte());
 			caixa = nova;
 			caixaAtual = nova;
 			activity.runOnUiThread(new Runnable() {
 				@Override
 				public void run() {
-					mostrar(activity, nova, mensagem, intervalo);
+					mostrar(activity, nova);
 				}
 			});
 		}
@@ -84,17 +93,13 @@ public class UwuDialogAction extends Action {
 		return porSegundo > 0 ? (long) (1000 / porSegundo) : 0;
 	}
 
-	private void mostrar(StageActivity activity, final TextView view, final String mensagem,
-			final long intervalo) {
+	private void mostrar(StageActivity activity, final UwuTextoView view) {
 		float d = activity.getResources().getDisplayMetrics().density;
 		GradientDrawable fundo = new GradientDrawable();
 		fundo.setColor(Color.parseColor("#EE121018"));
 		fundo.setCornerRadius(16 * d);
 		fundo.setStroke((int) (3 * d), Color.parseColor("#E0559E"));
 		view.setBackground(fundo);
-		view.setTextColor(Color.parseColor("#F2E9F0"));
-		view.setTextSize(20);
-		view.setMinLines(3);
 		int margem = (int) (16 * d);
 		view.setPadding(margem, margem, margem, margem);
 
@@ -103,57 +108,36 @@ public class UwuDialogAction extends Action {
 				Gravity.BOTTOM);
 		params.setMargins(margem, margem, margem, margem);
 		activity.addContentView(view, params);
+		// deixa as letras animadas saírem um pouco da caixa
+		((ViewGroup) view.getParent()).setClipChildren(false);
 
-		final Handler handler = new Handler(Looper.getMainLooper());
-		final int[] fim = {0};
-		final Runnable escrever = new Runnable() {
-			@Override
-			public void run() {
-				fim[0] = proximo(mensagem, fim[0]);
-				view.setText(mensagem.substring(0, fim[0]));
-				if (fim[0] < mensagem.length()) {
-					handler.postDelayed(this, intervalo);
-				}
-			}
-		};
-		if (intervalo == 0) {
-			fim[0] = mensagem.length();
-			view.setText(mensagem);
-		} else {
-			handler.post(escrever);
-		}
-
-		view.setOnClickListener(new View.OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				if (fim[0] < mensagem.length()) {
-					// primeiro toque: mostra o texto todo
-					handler.removeCallbacks(escrever);
-					fim[0] = mensagem.length();
-					view.setText(mensagem);
-				} else {
-					remover(view);
-					terminado = true;
-				}
+		view.setOnClickListener(v -> {
+			if (view.terminou()) {
+				remover(view);
+				terminado = true;
+			} else {
+				view.completar();
 			}
 		});
 	}
 
-	private int proximo(String mensagem, int atual) {
-		if (atual >= mensagem.length()) {
-			return mensagem.length();
+	private Typeface carregarFonte() {
+		if (fonte == null || "padrão".equals(fonte)) {
+			return Typeface.DEFAULT;
 		}
-		if (!porPalavra) {
-			return mensagem.offsetByCodePoints(atual, 1);
+		if ("serifa".equals(fonte)) {
+			return Typeface.SERIF;
 		}
-		int i = atual;
-		while (i < mensagem.length() && Character.isWhitespace(mensagem.charAt(i))) {
-			i++;
+		if ("máquina".equals(fonte)) {
+			return Typeface.MONOSPACE;
 		}
-		while (i < mensagem.length() && !Character.isWhitespace(mensagem.charAt(i))) {
-			i++;
+		try {
+			File pasta = new File(ProjectManager.getInstance().getCurrentProject().getDirectory(),
+					"addons");
+			return Typeface.createFromFile(new File(pasta, fonte));
+		} catch (Exception e) {
+			return Typeface.DEFAULT;
 		}
-		return i;
 	}
 
 	private static void remover(View view) {
@@ -169,7 +153,7 @@ public class UwuDialogAction extends Action {
 	public void restart() {
 		iniciado = false;
 		terminado = false;
-		final TextView antiga = caixa;
+		final View antiga = caixa;
 		caixa = null;
 		if (antiga != null) {
 			if (caixaAtual == antiga) {
