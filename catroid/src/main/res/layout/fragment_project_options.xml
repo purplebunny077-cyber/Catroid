@@ -180,6 +180,39 @@
            android:showDividers="end">
 
            <TextView
+               android:id="@+id/uwu_plugins_projeto"
+               android:layout_width="match_parent"
+               android:layout_height="wrap_content"
+               android:padding="@dimen/material_design_spacing_x_large"
+               android:background="@drawable/button_background_selector_dark"
+               android:text="@string/uwu_plugins_projeto" />
+
+           <TextView
+               android:id="@+id/uwu_addons_importar"
+               android:layout_width="match_parent"
+               android:layout_height="wrap_content"
+               android:padding="@dimen/material_design_spacing_x_large"
+               android:background="@drawable/button_background_selector_dark"
+               android:text="@string/uwu_addons_importar" />
+
+           <TextView
+               android:id="@+id/uwu_addons_ver"
+               android:layout_width="match_parent"
+               android:layout_height="wrap_content"
+               android:padding="@dimen/material_design_spacing_x_large"
+               android:background="@drawable/button_background_selector_dark"
+               android:text="@string/uwu_addons_ver" />
+
+       </LinearLayout>
+
+       <LinearLayout
+           android:layout_width="match_parent"
+           android:layout_height="wrap_content"
+           android:divider="@drawable/divider"
+           android:orientation="vertical"
+           android:showDividers="end">
+
+           <TextView
                android:id="@+id/project_options_save_external"
                android:layout_width="match_parent"
                android:layout_height="wrap_content"
