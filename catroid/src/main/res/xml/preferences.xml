@@ -47,6 +47,11 @@
         android:summary="Faz o dispositivo_é_PC valer verdadeiro, para testar"
         android:title="Simular PC" />
 
+    <org.catrobat.catroid.uwu.UwuPluginsPreference
+        android:persistent="false"
+        android:summary="Importar e apagar plugins"
+        android:title="Plugins" />
+
     <ListPreference
         android:defaultValue="false"
         android:key="setting_multilingual"
