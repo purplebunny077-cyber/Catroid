@@ -34,6 +34,12 @@
             android:layout_height="wrap_content"
             app:layout_newLine="true" />
 
+        <Spinner
+            android:id="@+id/brick_uwu_dialog_fonte"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_newLine="true" />
+
         <TextView
             style="@style/BrickText.SingleLine"
             android:text="@string/brick_uwu_dialog_velocidade"
