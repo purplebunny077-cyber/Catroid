@@ -152,8 +152,8 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
         }
         var texto = "Motivo: $motivo\nMemória usada: ${saida.rss / 1024} MB\n" +
             "Detalhe: ${saida.description ?: "nenhum"} (${saida.status})"
-        if (saida.reason == ApplicationExitInfo.REASON_CRASH &&
-            Math.abs(saida.timestamp - prefs.getLong("quando", 0L)) < 60_000L
+        // o app também pode se encerrar (sinal 9) depois de um erro no código
+        if (Math.abs(saida.timestamp - prefs.getLong("quando", 0L)) < 60_000L
         ) {
             texto += "\n\n" + prefs.getString("erro", "")
         }
