@@ -194,7 +194,17 @@ class ProjectOptionsFragment : Fragment() {
             startActivityForResult(intent, REQUEST_ADDON)
         }
         binding.uwuAddonsVer.setOnClickListener { mostrarAddons() }
-        binding.uwuPluginsProjeto.setOnClickListener { escolherPlugins() }
+        binding.uwuPluginsProjeto.setOnClickListener {
+            try {
+                escolherPlugins()
+            } catch (erro: Throwable) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle("Erro nos plugins")
+                    .setMessage(Log.getStackTraceString(erro))
+                    .setPositiveButton(R.string.ok, null)
+                    .show()
+            }
+        }
     }
 
     private fun escolherPlugins() {
