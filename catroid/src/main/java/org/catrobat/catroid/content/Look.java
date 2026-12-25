@@ -298,6 +298,59 @@ public class Look extends Image {
 		return Math.abs(centroNaTela.x) - raioX <= 1f && Math.abs(centroNaTela.y) - raioY <= 1f;
 	}
 
+	private float ultimoX = Float.NaN;
+	private float ultimoY;
+	private float energia;
+	private float fase;
+	private boolean desenhandoSombra;
+
+	/** Desenha a imagem com os plugins ligados no projeto */
+	private void desenharComPlugins(Batch batch) {
+		org.catrobat.catroid.uwu.UwuPlugins.Efeitos efeitos = org.catrobat.catroid.uwu.UwuPlugins
+				.ativos(org.catrobat.catroid.CatroidApplication.getAppContext());
+		boolean ehFundo = getZIndex() == 0;
+		float escalaX = getScaleX();
+		float escalaY = getScaleY();
+
+		if (efeitos.gelatina > 0 && !ehFundo) {
+			float passo = Math.max(com.badlogic.gdx.Gdx.graphics.getDeltaTime(), 0.001f);
+			if (!Float.isNaN(ultimoX)) {
+				float velocidade = (float) Math.hypot(getX() - ultimoX, getY() - ultimoY) / passo;
+				energia = Math.min(0.3f, Math.max(energia * Math.max(0, 1 - 4 * passo),
+						velocidade / 3000f * efeitos.gelatina));
+				fase += passo * 22;
+			}
+			ultimoX = getX();
+			ultimoY = getY();
+			float balanco = (float) Math.sin(fase) * energia;
+			setScale(escalaX * (1 + balanco), escalaY * (1 - balanco));
+		}
+
+		if (efeitos.profundidade > 0 && !ehFundo) {
+			// sombra que se afasta do centro, dando a impressão de altura
+			float x = getX();
+			float y = getY();
+			float r = getColor().r;
+			float g = getColor().g;
+			float b = getColor().b;
+			float a = getColor().a;
+			float desvioX = (x + getWidth() / 2f) * 0.04f * efeitos.profundidade;
+			float desvioY = (y + getHeight() / 2f) * 0.04f * efeitos.profundidade - 12 * efeitos.profundidade;
+			batch.setShader(null);
+			setColor(0, 0, 0, a);
+			desenhandoSombra = true;
+			setPosition(x + desvioX, y + desvioY);
+			super.draw(batch, alpha * 0.35f);
+			setPosition(x, y);
+			desenhandoSombra = false;
+			setColor(r, g, b, a);
+			batch.setShader(shader);
+		}
+
+		super.draw(batch, this.alpha);
+		setScale(escalaX, escalaY);
+	}
+
 	@Override
 	public synchronized void draw(Batch batch, float parentAlpha) {
 		if (!isParticleEffectPaused) {
@@ -318,7 +371,7 @@ public class Look extends Image {
 		super.setVisible(alpha != 0.0f);
 
 		if (isLookVisible() && this.getDrawable() != null && estaNaCamera(batch)) {
-			super.draw(batch, this.alpha);
+			desenharComPlugins(batch);
 		}
 		batch.setShader(null);
 	}
@@ -334,6 +387,9 @@ public class Look extends Image {
 
 	@Override
 	protected void positionChanged() {
+		if (desenhandoSombra) {
+			return;
+		}
 		if (sprite != null && sprite.penConfiguration != null && sprite.penConfiguration.isPenDown()
 				&& !simultaneousMovementXY) {
 			float x = getXInUserInterfaceDimensionUnit();
