@@ -112,6 +112,29 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
         mostrarCaixaPreta()
     }
 
+    override fun onResume() {
+        super.onResume()
+        mostrarErroGuardado()
+    }
+
+    /** Mostra o último erro gravado, não importa como o app fechou */
+    private fun mostrarErroGuardado() {
+        val prefs = getSharedPreferences("caixa_preta", Context.MODE_PRIVATE)
+        val quando = prefs.getLong("quando", 0L)
+        if (quando <= prefs.getLong("erro_visto", 0L)) return
+        prefs.edit().putLong("erro_visto", quando).apply()
+        val texto = prefs.getString("erro", "") ?: ""
+        AlertDialog.Builder(this)
+            .setTitle("Caixa-preta: último erro")
+            .setMessage(texto)
+            .setPositiveButton("Copiar") { _, _ ->
+                val area = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                area.setPrimaryClip(ClipData.newPlainText("caixa-preta", texto))
+            }
+            .setNegativeButton(R.string.ok, null)
+            .show()
+    }
+
     private fun instalarCaixaPreta() {
         if (caixaPretaInstalada) return
         caixaPretaInstalada = true
