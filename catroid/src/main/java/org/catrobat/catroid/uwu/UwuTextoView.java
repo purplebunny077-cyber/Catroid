@@ -34,18 +34,19 @@ public class UwuTextoView extends View {
 	private boolean completo;
 
 	/** animacao pode ser null: as letras só aparecem */
-	public UwuTextoView(Context context, String texto, boolean porPalavra, long intervalo,
+	public UwuTextoView(Context context, String texto, boolean porPalavra, long total,
 			UwuAnimacao animacao, Typeface fonte, int cor) {
 		super(context);
 		this.texto = texto;
 		this.animacao = animacao;
-		this.intervalo = intervalo;
-		this.duracao = animacao == null ? 0 : (long) (animacao.duracao() * 1000);
-		this.completo = intervalo == 0;
 		d = getResources().getDisplayMetrics().density;
 		tinta.setColor(cor);
 		tinta.setTypeface(fonte);
 		separar(animacao == null ? porPalavra : animacao.porPalavra);
+		// "total" é o tempo, em milissegundos, para o texto inteiro aparecer
+		this.duracao = animacao == null ? 0 : Math.min((long) (animacao.duracao() * 1000), total);
+		this.intervalo = pedacos.size() > 1 ? (total - duracao) / (pedacos.size() - 1) : 0;
+		this.completo = total <= 0;
 	}
 
 	public void definirTamanho(float pixels) {
