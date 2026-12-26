@@ -43,7 +43,7 @@ public class UwuDialogBrick extends FormulaBrick {
 	public UwuDialogBrick(String texto) {
 		this();
 		setFormulaWithBrickField(BrickField.ASK_QUESTION, new Formula(texto));
-		setFormulaWithBrickField(BrickField.TIME_TO_WAIT_IN_SECONDS, new Formula(15));
+		setFormulaWithBrickField(BrickField.TIME_TO_WAIT_IN_SECONDS, new Formula(2));
 		setFormulaWithBrickField(BrickField.X_POSITION, new Formula(0));
 		setFormulaWithBrickField(BrickField.Y_POSITION, new Formula(-200));
 		setFormulaWithBrickField(BrickField.X_DESTINATION, new Formula(400));
