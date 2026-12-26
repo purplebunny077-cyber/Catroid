@@ -13,7 +13,7 @@
         android:gravity="center_vertical"
         android:visibility="gone" />
 
-    <org.catrobat.catroid.ui.BrickLayout style="@style/BrickContainer.Event.Big">
+    <org.catrobat.catroid.ui.BrickLayout style="@style/BrickContainer.Event.Small">
 
         <include layout="@layout/icon_brick_category_event" />
 
