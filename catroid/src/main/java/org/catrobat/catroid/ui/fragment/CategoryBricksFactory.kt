@@ -351,6 +351,10 @@ open class CategoryBricksFactory {
         eventBrickList.add(BroadcastBrick(broadcastMessage))
         eventBrickList.add(BroadcastWaitBrick(broadcastMessage))
         eventBrickList.add(WhenConditionBrick(WhenConditionScript(Formula(defaultIf))))
+        eventBrickList.add(org.catrobat.catroid.content.bricks.UwuTeclaBrick.novo(0))
+        eventBrickList.add(org.catrobat.catroid.content.bricks.UwuTeclaBrick.novo(1))
+        eventBrickList.add(org.catrobat.catroid.content.bricks.UwuTeclaBrick.novo(2))
+        eventBrickList.add(org.catrobat.catroid.content.bricks.UwuTeclaBrick.novo(3))
         if (!isBackgroundSprite) {
             eventBrickList.add(WhenBounceOffBrick(WhenBounceOffScript(null)))
         }
