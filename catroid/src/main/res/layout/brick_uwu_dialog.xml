@@ -49,6 +49,54 @@
             android:id="@+id/brick_uwu_dialog_velocidade"
             style="@style/BrickEditText" />
 
+        <TextView
+            style="@style/BrickText.SingleLine"
+            android:text="@string/uwu_x" app:layout_newLine="true" />
+
+        <TextView
+            android:id="@+id/brick_uwu_dialog_x"
+            style="@style/BrickEditText" />
+
+        <TextView
+            style="@style/BrickText.SingleLine"
+            android:text="@string/uwu_y" />
+
+        <TextView
+            android:id="@+id/brick_uwu_dialog_y"
+            style="@style/BrickEditText" />
+
+        <TextView
+            style="@style/BrickText.SingleLine"
+            android:text="@string/uwu_largura" app:layout_newLine="true" />
+
+        <TextView
+            android:id="@+id/brick_uwu_dialog_largura"
+            style="@style/BrickEditText" />
+
+        <TextView
+            style="@style/BrickText.SingleLine"
+            android:text="@string/uwu_altura" />
+
+        <TextView
+            android:id="@+id/brick_uwu_dialog_altura"
+            style="@style/BrickEditText" />
+
+        <TextView
+            style="@style/BrickText.SingleLine"
+            android:text="@string/uwu_tamanho" app:layout_newLine="true" />
+
+        <TextView
+            android:id="@+id/brick_uwu_dialog_tamanho"
+            style="@style/BrickEditText" />
+
+        <TextView
+            style="@style/BrickText.SingleLine"
+            android:text="@string/uwu_cor" />
+
+        <TextView
+            android:id="@+id/brick_uwu_dialog_cor"
+            style="@style/BrickEditText" />
+
     </org.catrobat.catroid.ui.BrickLayout>
 
 </LinearLayout>
