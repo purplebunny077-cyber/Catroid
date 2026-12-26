@@ -32,12 +32,24 @@ public class UwuDialogBrick extends FormulaBrick {
 	public UwuDialogBrick() {
 		addAllowedBrickField(BrickField.ASK_QUESTION, R.id.brick_uwu_dialog_texto);
 		addAllowedBrickField(BrickField.TIME_TO_WAIT_IN_SECONDS, R.id.brick_uwu_dialog_velocidade);
+		addAllowedBrickField(BrickField.X_POSITION, R.id.brick_uwu_dialog_x);
+		addAllowedBrickField(BrickField.Y_POSITION, R.id.brick_uwu_dialog_y);
+		addAllowedBrickField(BrickField.X_DESTINATION, R.id.brick_uwu_dialog_largura);
+		addAllowedBrickField(BrickField.Y_DESTINATION, R.id.brick_uwu_dialog_altura);
+		addAllowedBrickField(BrickField.SIZE, R.id.brick_uwu_dialog_tamanho);
+		addAllowedBrickField(BrickField.COLOR, R.id.brick_uwu_dialog_cor);
 	}
 
 	public UwuDialogBrick(String texto) {
 		this();
 		setFormulaWithBrickField(BrickField.ASK_QUESTION, new Formula(texto));
 		setFormulaWithBrickField(BrickField.TIME_TO_WAIT_IN_SECONDS, new Formula(15));
+		setFormulaWithBrickField(BrickField.X_POSITION, new Formula(0));
+		setFormulaWithBrickField(BrickField.Y_POSITION, new Formula(-200));
+		setFormulaWithBrickField(BrickField.X_DESTINATION, new Formula(400));
+		setFormulaWithBrickField(BrickField.Y_DESTINATION, new Formula(200));
+		setFormulaWithBrickField(BrickField.SIZE, new Formula(100));
+		setFormulaWithBrickField(BrickField.COLOR, new Formula("#FFFFFF"));
 	}
 
 	@Override
@@ -135,6 +147,12 @@ public class UwuDialogBrick extends FormulaBrick {
 		sequence.addAction(sprite.getActionFactory().createUwuDialogAction(sprite, sequence,
 				getFormulaWithBrickField(BrickField.ASK_QUESTION),
 				getFormulaWithBrickField(BrickField.TIME_TO_WAIT_IN_SECONDS),
-				estilo, fonte));
+				estilo, fonte, new Formula[] {
+						getFormulaWithBrickField(BrickField.X_POSITION),
+						getFormulaWithBrickField(BrickField.Y_POSITION),
+						getFormulaWithBrickField(BrickField.X_DESTINATION),
+						getFormulaWithBrickField(BrickField.Y_DESTINATION),
+						getFormulaWithBrickField(BrickField.SIZE),
+						getFormulaWithBrickField(BrickField.COLOR)}));
 	}
 }
