@@ -991,12 +991,17 @@ public class ActionFactory extends Actions {
 
 	public Action createUwuDialogAction(Sprite sprite, SequenceAction sequence, Formula texto,
 			Formula velocidade, String estilo,
-			String fonte) {
+			String fonte, Formula[] caixa) {
 		org.catrobat.catroid.content.actions.UwuDialogAction action =
 				new org.catrobat.catroid.content.actions.UwuDialogAction();
 		Scope scope = new Scope(ProjectManager.getInstance().getCurrentProject(), sprite, sequence);
-		action.configurar(scope, texto, velocidade, estilo, fonte);
+		action.configurar(scope, texto, velocidade, estilo, fonte, caixa);
 		return action;
+	}
+
+	public Action createUwuPularDialogoAction() {
+		return com.badlogic.gdx.scenes.scene2d.actions.Actions.run(
+				org.catrobat.catroid.content.actions.UwuDialogAction::pular);
 	}
 
 	public Action createAskAction(Sprite sprite, SequenceAction sequence, Formula questionFormula,
