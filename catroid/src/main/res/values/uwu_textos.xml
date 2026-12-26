@@ -2,7 +2,8 @@
 <resources>
     <string name="formula_editor_sensor_device_is_pc">dispositivo_é_PC</string>
     <string name="brick_uwu_dialog_label">Diálogo</string>
-    <string name="brick_uwu_dialog_velocidade">velocidade</string>
+    <string name="brick_uwu_dialog_velocidade">segundos</string>
+    <string name="brick_uwu_repetir">repetir até a tecla ser solta</string>
     <string name="brick_uwu_dialog_padrao">Olá mundo</string>
     <string name="uwu_addons_importar">Importar addon</string>
     <string name="uwu_addons_ver">Ver e apagar addons</string>
