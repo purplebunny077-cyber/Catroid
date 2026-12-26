@@ -78,6 +78,7 @@ public class UwuDialogAction extends Action {
 				"por palavra".equals(estilo), (long) (segundos * 1000), animacao, carregarFonte(), lerCor());
 		final float[] caixaNoJogo = {numero(0, 0), numero(1, -200), numero(2, 400),
 				numero(3, 200), numero(4, 100)};
+		nova.definirEspaco(numero(6, 0) / 100);
 		caixa = nova;
 		caixaAtual = nova;
 		mensagemAtual = mensagem;
