@@ -9,7 +9,6 @@ import android.content.ContextWrapper;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
-import android.os.Bundle;
 import android.preference.Preference;
 import android.util.AttributeSet;
 import android.widget.Button;
@@ -18,13 +17,21 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.catrobat.catroid.R;
+
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 
 /** Item "Plugins" das configurações: lista, importa e apaga. */
 public class UwuPluginsPreference extends Preference {
+
+	private static final int PEDIDO = 4711;
+
+	/** Atualiza a lista da janela aberta */
+	private static Runnable aoImportar;
 
 	private LinearLayout lista;
 
@@ -45,18 +52,6 @@ public class UwuPluginsPreference extends Preference {
 
 	@Override
 	protected void onClick() {
-		try {
-			abrir();
-		} catch (Throwable erro) {
-			new AlertDialog.Builder(getContext())
-					.setTitle("Erro nos plugins")
-					.setMessage(android.util.Log.getStackTraceString(erro))
-					.setPositiveButton("OK", null)
-					.show();
-		}
-	}
-
-	private void abrir() {
 		final Activity activity = activity();
 		if (activity == null) {
 			return;
@@ -86,6 +81,8 @@ public class UwuPluginsPreference extends Preference {
 
 		janela.setContentView(raiz);
 		janela.show();
+		aoImportar = () -> atualizar(activity);
+		janela.setOnDismissListener(d -> aoImportar = null);
 		atualizar(activity);
 	}
 
@@ -116,63 +113,55 @@ public class UwuPluginsPreference extends Preference {
 		}
 	}
 
-	private void escolherArquivo(final Activity activity) {
-		Seletor seletor = new Seletor();
-		seletor.aoEscolher = uri -> importar(activity, uri);
-		activity.getFragmentManager().beginTransaction().add(seletor, "uwu_seletor").commit();
-		activity.getFragmentManager().executePendingTransactions();
+	/** Igual aos addons: a tela pede o arquivo e recebe a resposta */
+	private void escolherArquivo(Activity activity) {
 		Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
 		intent.addCategory(Intent.CATEGORY_OPENABLE);
 		intent.setType("*/*");
-		seletor.startActivityForResult(intent, 1);
+		Fragment tela = activity.getFragmentManager().findFragmentById(R.id.content_frame);
+		if (tela != null) {
+			tela.startActivityForResult(intent, PEDIDO);
+		} else {
+			activity.startActivityForResult(intent, PEDIDO);
+		}
 	}
 
-	private void importar(Activity activity, Uri origem) {
+	/** Chamado pelo SettingsFragment quando um arquivo é escolhido */
+	public static void receber(Activity activity, int pedido, int resultado, Intent dados) {
+		if (pedido != PEDIDO || resultado != Activity.RESULT_OK || activity == null
+				|| dados == null || dados.getData() == null) {
+			return;
+		}
+		Uri origem = dados.getData();
 		File pasta = UwuPlugins.pasta(activity);
 		pasta.mkdirs();
 		File destino = new File(pasta, "p" + System.currentTimeMillis() + UwuPlugins.FIM);
 		boolean valido = false;
-		try (InputStream teste = activity.getContentResolver().openInputStream(origem)) {
-			valido = UwuPlugins.ler(teste) != null;
-			if (valido) {
-				try (InputStream entrada = activity.getContentResolver().openInputStream(origem);
-						OutputStream saida = new FileOutputStream(destino)) {
-					byte[] bloco = new byte[8192];
-					int n;
-					while ((n = entrada.read(bloco)) > 0) {
-						saida.write(bloco, 0, n);
-					}
-				}
+		try (InputStream entrada = activity.getContentResolver().openInputStream(origem);
+				OutputStream saida = new FileOutputStream(destino)) {
+			byte[] bloco = new byte[8192];
+			long total = 0;
+			int n;
+			// plugin é pequeno: acima de 1 MB nem continua
+			while ((n = entrada.read(bloco)) > 0 && total < 1048576) {
+				saida.write(bloco, 0, n);
+				total += n;
 			}
 		} catch (Exception e) {
-			valido = false;
 			destino.delete();
 		}
-		Toast.makeText(activity, valido ? "Plugin importado" : "Não é um plugin válido",
-				Toast.LENGTH_SHORT).show();
-		atualizar(activity);
-	}
-
-	public interface AoEscolher {
-		void escolheu(Uri uri);
-	}
-
-	/** Pedaço invisível de tela só para receber o arquivo escolhido */
-	public static class Seletor extends Fragment {
-		AoEscolher aoEscolher;
-
-		@Override
-		public void onCreate(Bundle estado) {
-			super.onCreate(estado);
+		try (InputStream teste = new FileInputStream(destino)) {
+			valido = UwuPlugins.ler(teste) != null;
+		} catch (Exception e) {
+			valido = false;
 		}
-
-		@Override
-		public void onActivityResult(int pedido, int resultado, Intent dados) {
-			if (resultado == Activity.RESULT_OK && dados != null && dados.getData() != null
-					&& aoEscolher != null) {
-				aoEscolher.escolheu(dados.getData());
-			}
-			getFragmentManager().beginTransaction().remove(this).commitAllowingStateLoss();
+		if (!valido) {
+			destino.delete();
+		}
+		Toast.makeText(activity, valido ? "Plugin importado" : "Não é um arquivo de plugin",
+				Toast.LENGTH_SHORT).show();
+		if (aoImportar != null) {
+			aoImportar.run();
 		}
 	}
 }
