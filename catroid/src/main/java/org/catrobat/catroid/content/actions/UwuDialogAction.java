@@ -37,6 +37,10 @@ public class UwuDialogAction extends Action {
 	private static volatile String mensagemAtual;
 
 	private View caixa;
+	private boolean iniciado;
+	/** segundos que o script espera e que já passaram */
+	private float segundos;
+	private float passou;
 
 	public void configurar(Scope scope, Formula texto, Formula velocidade, String estilo,
 			String fonte, Formula[] medidas) {
@@ -50,6 +54,11 @@ public class UwuDialogAction extends Action {
 
 	@Override
 	public boolean act(float delta) {
+		if (iniciado) {
+			passou += delta;
+			// acaba quando o tempo termina, ou se outro bloco tirou este texto da tela
+			return passou >= segundos || caixaAtual != caixa;
+		}
 		final StageActivity activity = StageActivity.activeStageActivity == null
 				? null : StageActivity.activeStageActivity.get();
 		if (activity == null) {
@@ -61,17 +70,26 @@ public class UwuDialogAction extends Action {
 				&& caixa.getContext() == activity) {
 			return true;
 		}
+		segundos = lerSegundos();
+		passou = 0;
 		UwuAnimacao animacao = "por letra".equals(estilo) || "por palavra".equals(estilo)
 				? null : UwuAnimacao.carregar(estilo);
 		final UwuTextoView nova = new UwuTextoView(activity, mensagem,
-				"por palavra".equals(estilo), lerIntervalo(), animacao, carregarFonte(), lerCor());
+				"por palavra".equals(estilo), (long) (segundos * 1000), animacao, carregarFonte(), lerCor());
 		final float[] caixaNoJogo = {numero(0, 0), numero(1, -200), numero(2, 400),
 				numero(3, 200), numero(4, 100)};
 		caixa = nova;
 		caixaAtual = nova;
 		mensagemAtual = mensagem;
 		activity.runOnUiThread(() -> mostrar(activity, nova, caixaNoJogo));
-		return true;
+		iniciado = true;
+		return segundos <= 0;
+	}
+
+	@Override
+	public void restart() {
+		iniciado = false;
+		passou = 0;
 	}
 
 	private String lerTexto() {
@@ -82,14 +100,12 @@ public class UwuDialogAction extends Action {
 		}
 	}
 
-	private long lerIntervalo() {
-		float porSegundo = 15;
+	private float lerSegundos() {
 		try {
-			porSegundo = velocidade.interpretFloat(scope);
-		} catch (Exception ignored) {
-			// fica a velocidade padrão
+			return Math.max(0, velocidade.interpretFloat(scope));
+		} catch (Exception e) {
+			return 2;
 		}
-		return porSegundo > 0 ? (long) (1000 / porSegundo) : 0;
 	}
 
 	private float numero(int indice, float padrao) {
