@@ -7,7 +7,7 @@ import android.content.Intent;
 import android.preference.Preference;
 import android.util.AttributeSet;
 
-/** Item "Plugins" das configurações: mostra os que vêm no app. */
+/** Item "Plugins" das configurações: mostra o que está na pasta. */
 public class UwuPluginsPreference extends Preference {
 
 	public UwuPluginsPreference(Context context, AttributeSet attrs) {
@@ -18,12 +18,10 @@ public class UwuPluginsPreference extends Preference {
 	protected void onClick() {
 		StringBuilder texto = new StringBuilder();
 		for (UwuPlugins.Plugin p : UwuPlugins.todos(getContext())) {
-			if (p.doApp) {
-				texto.append("• ").append(p.nome).append('\n');
-			}
+			texto.append("• ").append(p.nome).append('\n');
 		}
+		texto.append("\nPasta: Android/data/com.uwucode.app/files/plugins\n");
 		texto.append("\nLigue em: opções do projeto → Plugins do projeto.");
-		texto.append("\nNovos plugins chegam nas atualizações do uwucode.");
 		new AlertDialog.Builder(getContext())
 				.setTitle("Plugins")
 				.setMessage(texto.toString())
