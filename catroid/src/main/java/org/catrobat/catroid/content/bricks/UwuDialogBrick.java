@@ -56,6 +56,7 @@ public class UwuDialogBrick extends FormulaBrick {
 	private void configurarEstilos(final Context context, final Spinner spinner) {
 		final String criar = "+ criar animação";
 		final List<String> estilos = new ArrayList<>(Arrays.asList("por letra", "por palavra"));
+		estilos.addAll(Arrays.asList(UwuAnimacao.PRONTAS));
 		estilos.addAll(UwuAnimacao.listar());
 		if (estilo == null) {
 			estilo = "por letra";
