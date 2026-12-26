@@ -210,12 +210,14 @@ public class StageActivity extends AndroidApplication implements PermissionHandl
 	public void onWindowFocusChanged(boolean hasFocus) {
 		super.onWindowFocusChanged(hasFocus);
 		if (!hasFocus) {
+			org.catrobat.catroid.uwu.UwuTeclado.limpar();
 			gamepadInputAdapter.releaseAll();
 		}
 	}
 
 	@Override
 	public boolean dispatchKeyEvent(KeyEvent event) {
+		org.catrobat.catroid.uwu.UwuTeclado.registrar(event);
 		return gamepadInputAdapter.dispatchKeyEvent(event) || super.dispatchKeyEvent(event);
 	}
 
