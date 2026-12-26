@@ -7,4 +7,11 @@
     <string name="uwu_addons_importar">Importar addon</string>
     <string name="uwu_addons_ver">Ver e apagar addons</string>
     <string name="uwu_plugins_projeto">Plugins do projeto</string>
+    <string name="uwu_x">X</string>
+    <string name="uwu_y">Y</string>
+    <string name="uwu_largura">largura</string>
+    <string name="uwu_altura">altura</string>
+    <string name="uwu_tamanho">letra %</string>
+    <string name="uwu_cor">cor</string>
+    <string name="brick_uwu_pular">Pular diálogo</string>
 </resources>
