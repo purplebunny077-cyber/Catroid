@@ -14,4 +14,8 @@
     <string name="uwu_tamanho">letra %</string>
     <string name="uwu_cor">cor</string>
     <string name="brick_uwu_pular">Pular diálogo</string>
+    <string name="formula_editor_function_tecla_apertada">tecla_apertada</string>
+    <string name="formula_editor_function_tecla_apertada_parameter">(\'w\')</string>
+    <string name="formula_editor_function_teclas_juntas">teclas_juntas</string>
+    <string name="formula_editor_function_tecla_sequencia">tecla_sequencia</string>
 </resources>
