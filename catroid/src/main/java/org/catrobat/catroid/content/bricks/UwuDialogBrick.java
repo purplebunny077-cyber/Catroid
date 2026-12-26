@@ -38,6 +38,7 @@ public class UwuDialogBrick extends FormulaBrick {
 		addAllowedBrickField(BrickField.Y_DESTINATION, R.id.brick_uwu_dialog_altura);
 		addAllowedBrickField(BrickField.SIZE, R.id.brick_uwu_dialog_tamanho);
 		addAllowedBrickField(BrickField.COLOR, R.id.brick_uwu_dialog_cor);
+		addAllowedBrickField(BrickField.STEPS, R.id.brick_uwu_dialog_espaco);
 	}
 
 	public UwuDialogBrick(String texto) {
@@ -50,6 +51,16 @@ public class UwuDialogBrick extends FormulaBrick {
 		setFormulaWithBrickField(BrickField.Y_DESTINATION, new Formula(200));
 		setFormulaWithBrickField(BrickField.SIZE, new Formula(100));
 		setFormulaWithBrickField(BrickField.COLOR, new Formula("#FFFFFF"));
+		setFormulaWithBrickField(BrickField.STEPS, new Formula(0));
+	}
+
+	/** Blocos salvos antes do espaçamento ganham o campo sem perder o resto */
+	private void completarCampos() {
+		try {
+			getFormulaWithBrickField(BrickField.STEPS);
+		} catch (IllegalArgumentException e) {
+			addAllowedBrickField(BrickField.STEPS, R.id.brick_uwu_dialog_espaco);
+		}
 	}
 
 	@Override
@@ -59,6 +70,7 @@ public class UwuDialogBrick extends FormulaBrick {
 
 	@Override
 	public View getView(Context context) {
+		completarCampos();
 		View v = super.getView(context);
 		configurarEstilos(context, (Spinner) v.findViewById(R.id.brick_uwu_dialog_animacao));
 		configurarFontes(context, (Spinner) v.findViewById(R.id.brick_uwu_dialog_fonte));
@@ -144,6 +156,7 @@ public class UwuDialogBrick extends FormulaBrick {
 
 	@Override
 	public void addActionToSequence(Sprite sprite, ScriptSequenceAction sequence) {
+		completarCampos();
 		sequence.addAction(sprite.getActionFactory().createUwuDialogAction(sprite, sequence,
 				getFormulaWithBrickField(BrickField.ASK_QUESTION),
 				getFormulaWithBrickField(BrickField.TIME_TO_WAIT_IN_SECONDS),
@@ -153,6 +166,7 @@ public class UwuDialogBrick extends FormulaBrick {
 						getFormulaWithBrickField(BrickField.X_DESTINATION),
 						getFormulaWithBrickField(BrickField.Y_DESTINATION),
 						getFormulaWithBrickField(BrickField.SIZE),
-						getFormulaWithBrickField(BrickField.COLOR)}));
+						getFormulaWithBrickField(BrickField.COLOR),
+						getFormulaWithBrickField(BrickField.STEPS)}));
 	}
 }
