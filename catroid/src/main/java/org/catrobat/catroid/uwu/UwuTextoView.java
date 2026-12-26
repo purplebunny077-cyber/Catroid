@@ -1,7 +1,10 @@
 package org.catrobat.catroid.uwu;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.text.Layout;
@@ -11,9 +14,13 @@ import android.view.View;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /** Texto do diálogo: aparece letra por letra ou palavra por palavra, com animação. */
 public class UwuTextoView extends View {
+
+	private static final String LETRAS =
+			"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*";
 
 	private final String texto;
 	private final UwuAnimacao animacao;
@@ -33,7 +40,7 @@ public class UwuTextoView extends View {
 		this.texto = texto;
 		this.animacao = animacao;
 		this.intervalo = intervalo;
-		this.duracao = animacao == null ? 0 : Math.max(200, intervalo * 5);
+		this.duracao = animacao == null ? 0 : (long) (animacao.duracao() * 1000);
 		this.completo = intervalo == 0;
 		d = getResources().getDisplayMetrics().density;
 		tinta.setColor(0xFFF2E9F0);
@@ -62,9 +69,14 @@ public class UwuTextoView extends View {
 		}
 	}
 
+	/** Todo o texto já apareceu (uma animação em loop continua depois disso) */
 	public boolean terminou() {
-		return completo || SystemClock.uptimeMillis() - inicio
-				>= Math.max(0, pedacos.size() - 1) * intervalo + duracao;
+		return completo || SystemClock.uptimeMillis() - inicio >= fimDaEntrada();
+	}
+
+	private long fimDaEntrada() {
+		long ultimo = Math.max(0, pedacos.size() - 1) * intervalo;
+		return ultimo + (animacao != null && animacao.loop ? 0 : duracao);
 	}
 
 	public void completar() {
@@ -88,35 +100,123 @@ public class UwuTextoView extends View {
 			inicio = SystemClock.uptimeMillis();
 		}
 		long agora = SystemClock.uptimeMillis() - inicio;
+		boolean loop = animacao != null && animacao.loop;
 		for (int i = 0; i < pedacos.size(); i++) {
 			long comeco = i * intervalo;
 			if (!completo && agora < comeco) {
 				break;
 			}
-			float t = completo || duracao == 0 ? 1 : Math.min(1f, (agora - comeco) / (float) duracao);
-			float x = 0;
-			float y = 0;
-			float a = 1;
-			if (animacao != null) {
-				UwuAnimacao.Quadro q = animacao.em(t);
-				x = q.x * d;
-				y = q.y * d;
-				a = q.a;
-			}
-			tinta.setAlpha((int) (255 * Math.max(0, Math.min(1, a))));
+			long passou = Math.max(0, agora - comeco);
+			boolean pronto = !loop && (completo || passou >= duracao);
 			int de = pedacos.get(i)[0];
 			int ate = pedacos.get(i)[1];
 			while (de < ate) {
 				int linha = layout.getLineForOffset(de);
 				int corte = Math.max(de + 1, Math.min(ate, layout.getLineEnd(linha)));
-				tela.drawText(texto, de, corte,
-						getPaddingLeft() + layout.getPrimaryHorizontal(de) + x,
-						getPaddingTop() + layout.getLineBaseline(linha) + y, tinta);
+				desenhar(tela, i, texto.substring(de, corte),
+						getPaddingLeft() + layout.getPrimaryHorizontal(de),
+						getPaddingTop() + layout.getLineBaseline(linha), passou, pronto);
 				de = corte;
 			}
 		}
-		if (!terminou()) {
+		if (loop || !terminou()) {
 			postInvalidateOnAnimation();
 		}
+	}
+
+	private void desenhar(Canvas tela, int indice, String trecho, float x, float base, long passou,
+			boolean pronto) {
+		tinta.setAlpha(255);
+		if (animacao == null) {
+			tela.drawText(trecho, x, base, tinta);
+			return;
+		}
+		if (animacao.tipo == UwuAnimacao.PIXELS) {
+			if (pronto) {
+				tela.drawText(trecho, x, base, tinta);
+			} else {
+				pixels(tela, indice, trecho, x, base, passou / (float) duracao);
+			}
+			return;
+		}
+		if (animacao.tipo == UwuAnimacao.HACKER) {
+			tela.drawText(pronto ? trecho : embaralhar(indice, trecho, passou), x, base, tinta);
+			return;
+		}
+		float dx = 0;
+		float dy = 0;
+		float giro = 0;
+		float tamanho = 1;
+		float visivel = 1;
+		if (animacao.tipo == UwuAnimacao.TREMIDA) {
+			Random sorte = new Random(passou / 40 * 31 + indice * 7919L);
+			dx = (sorte.nextFloat() - 0.5f) * 5 * d;
+			dy = (sorte.nextFloat() - 0.5f) * 5 * d;
+			giro = (sorte.nextFloat() - 0.5f) * 14;
+		} else {
+			UwuAnimacao.Quadro q = animacao.em(pronto ? animacao.duracao() : passou / 1000f);
+			dx = q.x * d;
+			dy = q.y * d;
+			giro = q.r;
+			tamanho = q.s;
+			visivel = q.a;
+		}
+		tinta.setAlpha((int) (255 * Math.max(0, Math.min(1, visivel))));
+		float meioX = x + dx + tinta.measureText(trecho) / 2;
+		float meioY = base + dy - tinta.getTextSize() * 0.35f;
+		tela.save();
+		tela.rotate(giro, meioX, meioY);
+		tela.scale(tamanho, tamanho, meioX, meioY);
+		tela.drawText(trecho, x + dx, base + dy, tinta);
+		tela.restore();
+	}
+
+	/** Cada caractere sorteia o seu, trocando a cada 60 ms */
+	private String embaralhar(int indice, String trecho, long passou) {
+		Random sorte = new Random(passou / 60 * 131 + indice * 7919L);
+		StringBuilder saida = new StringBuilder();
+		for (int i = 0; i < trecho.length(); i++) {
+			saida.append(LETRAS.charAt(sorte.nextInt(LETRAS.length())));
+		}
+		return saida.toString();
+	}
+
+	/** Começa grande, fraco e em quadradinhos soltos, e se monta até ficar normal */
+	private void pixels(Canvas tela, int indice, String trecho, float x, float base, float p) {
+		int bloco = Math.max(2, (int) (tinta.getTextSize() / 12));
+		float largura = tinta.measureText(trecho);
+		int colunas = Math.max(1, (int) Math.ceil(largura / bloco));
+		float topo = tinta.ascent();
+		int linhas = Math.max(1, (int) Math.ceil((tinta.descent() - topo) / bloco));
+		Bitmap mapa = Bitmap.createBitmap(colunas, linhas, Bitmap.Config.ARGB_8888);
+		Canvas pequeno = new Canvas(mapa);
+		pequeno.scale(1f / bloco, 1f / bloco);
+		pequeno.drawText(trecho, 0, -topo, tinta);
+
+		float falta = 1 - p;
+		float tamanho = 1 + 1.5f * falta;
+		float meioX = x + largura / 2;
+		float meioY = base + topo / 2;
+		Paint quadrado = new Paint();
+		quadrado.setColor(tinta.getColor());
+		Random sorte = new Random(indice * 7919L);
+		tela.save();
+		tela.scale(tamanho, tamanho, meioX, meioY);
+		for (int c = 0; c < colunas; c++) {
+			for (int l = 0; l < linhas; l++) {
+				int forca = Color.alpha(mapa.getPixel(c, l));
+				if (forca < 40) {
+					continue;
+				}
+				float fase = sorte.nextFloat() * 6.28f;
+				float raio = sorte.nextFloat() * 14 * d * falta;
+				float px = x + c * bloco + (float) Math.cos(fase + p * 10) * raio;
+				float py = base + topo + l * bloco + (float) Math.sin(fase + p * 10) * raio;
+				quadrado.setAlpha((int) (forca * (0.2f + 0.8f * p)));
+				tela.drawRect(px, py, px + bloco, py + bloco, quadrado);
+			}
+		}
+		tela.restore();
+		mapa.recycle();
 	}
 }
