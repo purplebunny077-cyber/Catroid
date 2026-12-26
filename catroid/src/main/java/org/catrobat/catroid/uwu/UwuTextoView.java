@@ -35,7 +35,7 @@ public class UwuTextoView extends View {
 
 	/** animacao pode ser null: as letras só aparecem */
 	public UwuTextoView(Context context, String texto, boolean porPalavra, long intervalo,
-			UwuAnimacao animacao, Typeface fonte) {
+			UwuAnimacao animacao, Typeface fonte, int cor) {
 		super(context);
 		this.texto = texto;
 		this.animacao = animacao;
@@ -43,10 +43,14 @@ public class UwuTextoView extends View {
 		this.duracao = animacao == null ? 0 : (long) (animacao.duracao() * 1000);
 		this.completo = intervalo == 0;
 		d = getResources().getDisplayMetrics().density;
-		tinta.setColor(0xFFF2E9F0);
-		tinta.setTextSize(20 * getResources().getDisplayMetrics().scaledDensity);
+		tinta.setColor(cor);
 		tinta.setTypeface(fonte);
 		separar(animacao == null ? porPalavra : animacao.porPalavra);
+	}
+
+	public void definirTamanho(float pixels) {
+		tinta.setTextSize(Math.max(1, pixels));
+		requestLayout();
 	}
 
 	private void separar(boolean porPalavra) {
@@ -90,8 +94,8 @@ public class UwuTextoView extends View {
 		int largura = MeasureSpec.getSize(larguraSpec);
 		int util = Math.max(1, largura - getPaddingLeft() - getPaddingRight());
 		layout = new StaticLayout(texto, tinta, util, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false);
-		int altura = Math.max(layout.getHeight(), 3 * tinta.getFontMetricsInt(null));
-		setMeasuredDimension(largura, altura + getPaddingTop() + getPaddingBottom());
+		// a altura é a da caixa escolhida no bloco
+		setMeasuredDimension(largura, MeasureSpec.getSize(alturaSpec));
 	}
 
 	@Override
