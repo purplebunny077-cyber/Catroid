@@ -49,6 +49,12 @@ public class UwuTextoView extends View {
 		this.completo = total <= 0;
 	}
 
+	/** Espaço extra entre as letras, em frações do tamanho da letra */
+	public void definirEspaco(float espaco) {
+		tinta.setLetterSpacing(espaco);
+		requestLayout();
+	}
+
 	public void definirTamanho(float pixels) {
 		tinta.setTextSize(Math.max(1, pixels));
 		requestLayout();
