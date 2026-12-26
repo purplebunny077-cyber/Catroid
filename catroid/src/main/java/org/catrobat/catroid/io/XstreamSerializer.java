@@ -436,6 +436,7 @@ public final class XstreamSerializer {
 		xstream.alias("script", WhenClonedScript.class);
 		xstream.alias("script", WhenScript.class);
 		xstream.alias("script", WhenConditionScript.class);
+		xstream.alias("script", org.catrobat.catroid.content.UwuTeclaScript.class);
 		xstream.alias("script", WhenNfcScript.class);
 		xstream.alias("script", BroadcastScript.class);
 		xstream.alias("script", RaspiInterruptScript.class);
@@ -565,6 +566,7 @@ public final class XstreamSerializer {
 		xstream.alias("brick", WaitUntilBrick.class);
 		xstream.alias("brick", WhenBrick.class);
 		xstream.alias("brick", WhenConditionBrick.class);
+		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuTeclaBrick.class);
 		xstream.alias("brick", WhenBackgroundChangesBrick.class);
 		xstream.alias("brick", WhenStartedBrick.class);
 		xstream.alias("brick", WhenClonedBrick.class);
