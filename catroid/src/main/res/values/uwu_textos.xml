@@ -19,4 +19,5 @@
     <string name="formula_editor_function_tecla_apertada_parameter">(\'w\')</string>
     <string name="formula_editor_function_teclas_juntas">teclas_juntas</string>
     <string name="formula_editor_function_tecla_sequencia">tecla_sequencia</string>
+    <string name="uwu_espaco">espaço entre letras %</string>
 </resources>
