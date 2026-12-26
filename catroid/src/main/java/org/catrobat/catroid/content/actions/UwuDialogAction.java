@@ -18,11 +18,8 @@ import org.catrobat.catroid.uwu.UwuTextoView;
 
 import java.io.File;
 
-/** Mostra uma caixa de diálogo e segura o script até a pessoa tocar. */
+/** Mostra o texto e o script continua; some com o bloco Pular diálogo ou outro Diálogo. */
 public class UwuDialogAction extends Action {
-
-	/** Caixa que está na tela agora; só existe uma por vez */
-	private static View caixaAtual;
 
 	private Scope scope;
 	private Formula texto;
@@ -32,11 +29,13 @@ public class UwuDialogAction extends Action {
 	/** X, Y, largura, altura, tamanho e cor */
 	private Formula[] medidas;
 
-	/** Fecha o diálogo que está na tela */
-	private static Runnable fecharAtual;
 
-	private boolean iniciado;
-	private volatile boolean terminado;
+	/** Fecha o diálogo que está na tela; só é usado na thread da interface */
+	private static Runnable fecharAtual;
+	/** Caixa e texto na tela agora */
+	private static volatile View caixaAtual;
+	private static volatile String mensagemAtual;
+
 	private View caixa;
 
 	public void configurar(Scope scope, Formula texto, Formula velocidade, String estilo,
@@ -51,36 +50,28 @@ public class UwuDialogAction extends Action {
 
 	@Override
 	public boolean act(float delta) {
-		if (!iniciado) {
-			final StageActivity activity = StageActivity.activeStageActivity == null
-					? null : StageActivity.activeStageActivity.get();
-			if (activity == null) {
-				return true;
-			}
-			// espera outro diálogo desta mesma tela fechar
-			if (caixaAtual != null && caixaAtual.getContext() == activity) {
-				return false;
-			}
-			iniciado = true;
-			final String mensagem = lerTexto();
-			final long intervalo = lerIntervalo();
-			UwuAnimacao animacao = "por letra".equals(estilo) || "por palavra".equals(estilo)
-					? null : UwuAnimacao.carregar(estilo);
-			final UwuTextoView nova = new UwuTextoView(activity, mensagem,
-					"por palavra".equals(estilo), intervalo, animacao, carregarFonte(),
-					lerCor());
-			final float[] caixaNoJogo = {numero(0, 0), numero(1, -200), numero(2, 400),
-					numero(3, 200), numero(4, 100)};
-			caixa = nova;
-			caixaAtual = nova;
-			activity.runOnUiThread(new Runnable() {
-				@Override
-				public void run() {
-					mostrar(activity, nova, caixaNoJogo);
-				}
-			});
+		final StageActivity activity = StageActivity.activeStageActivity == null
+				? null : StageActivity.activeStageActivity.get();
+		if (activity == null) {
+			return true;
 		}
-		return terminado;
+		final String mensagem = lerTexto();
+		// o mesmo bloco repetido com o mesmo texto não recomeça a escrita
+		if (caixa != null && caixa == caixaAtual && mensagem.equals(mensagemAtual)
+				&& caixa.getContext() == activity) {
+			return true;
+		}
+		UwuAnimacao animacao = "por letra".equals(estilo) || "por palavra".equals(estilo)
+				? null : UwuAnimacao.carregar(estilo);
+		final UwuTextoView nova = new UwuTextoView(activity, mensagem,
+				"por palavra".equals(estilo), lerIntervalo(), animacao, carregarFonte(), lerCor());
+		final float[] caixaNoJogo = {numero(0, 0), numero(1, -200), numero(2, 400),
+				numero(3, 200), numero(4, 100)};
+		caixa = nova;
+		caixaAtual = nova;
+		mensagemAtual = mensagem;
+		activity.runOnUiThread(() -> mostrar(activity, nova, caixaNoJogo));
+		return true;
 	}
 
 	private String lerTexto() {
@@ -139,14 +130,16 @@ public class UwuDialogAction extends Action {
 				Gravity.TOP | Gravity.LEFT);
 		params.leftMargin = (int) (tela.getWidth() / 2f + caixa[0] * escala - largura / 2f);
 		params.topMargin = (int) (tela.getHeight() / 2f - caixa[1] * escala - altura / 2f);
+		// um diálogo novo toma o lugar do anterior
+		if (fecharAtual != null) {
+			fecharAtual.run();
+			fecharAtual = null;
+		}
 		activity.addContentView(view, params);
 		((ViewGroup) view.getParent()).setClipChildren(false);
 
-		// sem clique: os toques passam para o jogo, e quem fecha é o bloco Pular diálogo
-		fecharAtual = () -> {
-			remover(view);
-			terminado = true;
-		};
+		// sem clique: os toques passam para o jogo
+		fecharAtual = () -> remover(view);
 	}
 
 	public static void pular() {
@@ -184,25 +177,6 @@ public class UwuDialogAction extends Action {
 		}
 		if (caixaAtual == view) {
 			caixaAtual = null;
-		}
-	}
-
-	@Override
-	public void restart() {
-		iniciado = false;
-		terminado = false;
-		final View antiga = caixa;
-		caixa = null;
-		if (antiga != null) {
-			if (caixaAtual == antiga) {
-				caixaAtual = null;
-			}
-			antiga.post(new Runnable() {
-				@Override
-				public void run() {
-					remover(antiga);
-				}
-			});
 		}
 	}
 }
