@@ -32,12 +32,15 @@ public final class UwuPlugins {
 		public String nome;
 		public String efeito;
 		public float forca = 1;
+		/** só nos plugins .lua */
+		public File arquivo;
 	}
 
 	/** Força de cada efeito ligado no projeto aberto */
 	public static class Efeitos {
 		public float gelatina;
 		public float profundidade;
+		public final List<File> lua = new ArrayList<>();
 	}
 
 	private static Efeitos guardados = new Efeitos();
@@ -85,6 +88,15 @@ public final class UwuPlugins {
 			Arrays.sort(arquivos);
 			for (File arquivo : arquivos) {
 				String nome = arquivo.getName();
+				if (nome.endsWith(".lua")) {
+					Plugin p = new Plugin();
+					p.id = nome;
+					p.nome = nome.substring(0, nome.length() - 4) + " (Lua)";
+					p.efeito = "lua";
+					p.arquivo = arquivo;
+					lista.add(p);
+					continue;
+				}
 				if (!nome.endsWith(FIM)) {
 					continue;
 				}
@@ -179,7 +191,9 @@ public final class UwuPlugins {
 					if (!ligados.contains(p.id)) {
 						continue;
 					}
-					if ("gelatina".equals(p.efeito)) {
+					if ("lua".equals(p.efeito)) {
+						novos.lua.add(p.arquivo);
+					} else if ("gelatina".equals(p.efeito)) {
 						novos.gelatina += p.forca;
 					} else {
 						novos.profundidade += p.forca;
