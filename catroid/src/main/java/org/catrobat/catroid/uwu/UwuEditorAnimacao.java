@@ -6,13 +6,15 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.os.SystemClock;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,7 +30,11 @@ public class UwuEditorAnimacao {
 	private int atual;
 	private Palco palco;
 	private TextView rotuloQuadro;
-	private SeekBar barraOpacidade;
+	private EditText campoVisivel;
+	private EditText campoGiro;
+	private EditText campoTamanho;
+	private EditText campoTempo;
+	private boolean preenchendo;
 
 	private UwuEditorAnimacao(Context context) {
 		this.context = context;
@@ -48,6 +54,13 @@ public class UwuEditorAnimacao {
 		raiz.setOrientation(LinearLayout.VERTICAL);
 		raiz.setBackgroundColor(Color.parseColor("#121018"));
 		raiz.setFitsSystemWindows(true);
+
+		TextView marca = new TextView(context);
+		marca.setText("Pocket Animate");
+		marca.setTextSize(22);
+		marca.setTextColor(Color.parseColor("#E0559E"));
+		marca.setGravity(17);
+		raiz.addView(marca);
 
 		final EditText nome = new EditText(context);
 		nome.setHint("Nome da animação");
@@ -78,23 +91,22 @@ public class UwuEditorAnimacao {
 			}
 		});
 
-		rotulo(raiz, "Visibilidade deste quadro");
-		barraOpacidade = barra(raiz, 100, 100, valor -> {
-			animacao.quadros.get(atual).a = valor / 100f;
-			palco.parar();
-		});
+		LinearLayout campos1 = linha(raiz);
+		campoVisivel = campo(campos1, "Visível %", v -> quadro().a = v / 100);
+		campoGiro = campo(campos1, "Rotação °", v -> quadro().r = v);
+		LinearLayout campos2 = linha(raiz);
+		campoTamanho = campo(campos2, "Tamanho %", v -> quadro().s = v / 100);
+		campoTempo = campo(campos2, "Tempo (s)", v -> quadro().t = v);
 
 		LinearLayout opcoes = linha(raiz);
 		marcar(opcoes, "Suave", true, marcado -> animacao.suave = marcado);
+		marcar(opcoes, "Loop", false, marcado -> {
+			animacao.loop = marcado;
+			palco.parar();
+		});
 		marcar(opcoes, "Por palavra", false, marcado -> {
 			animacao.porPalavra = marcado;
 			palco.invalidate();
-		});
-
-		final TextView tempo = rotulo(raiz, "Tempo da prévia: 1.0 s");
-		barra(raiz, 50, 9, valor -> {
-			animacao.duracaoPrevia = (valor + 1) / 10f;
-			tempo.setText("Tempo da prévia: " + animacao.duracaoPrevia + " s");
 		});
 
 		LinearLayout acoes = linha(raiz);
@@ -102,7 +114,8 @@ public class UwuEditorAnimacao {
 		botao(acoes, "▶ Prévia", v -> palco.tocar());
 		botao(acoes, "Salvar", v -> {
 			String n = nome.getText().toString().trim().replace('/', '_').replace('\\', '_');
-			if (n.isEmpty() || n.startsWith("por ") || n.startsWith("+")) {
+			if (n.isEmpty() || n.startsWith("por ") || n.startsWith("+")
+					|| java.util.Arrays.asList(UwuAnimacao.PRONTAS).contains(n)) {
 				aviso("Escolha outro nome");
 				return;
 			}
@@ -127,7 +140,12 @@ public class UwuEditorAnimacao {
 	private void ir(int quadro) {
 		atual = Math.max(0, Math.min(quadro, animacao.quadros.size() - 1));
 		rotuloQuadro.setText("Quadro " + (atual + 1) + "/" + animacao.quadros.size());
-		barraOpacidade.setProgress((int) (animacao.quadros.get(atual).a * 100));
+		preenchendo = true;
+		campoVisivel.setText(numero(quadro().a * 100));
+		campoGiro.setText(numero(quadro().r));
+		campoTamanho.setText(numero(quadro().s * 100));
+		campoTempo.setText(numero(quadro().t));
+		preenchendo = false;
 		palco.parar();
 	}
 
@@ -135,8 +153,53 @@ public class UwuEditorAnimacao {
 		Toast.makeText(context, texto, Toast.LENGTH_SHORT).show();
 	}
 
+	private UwuAnimacao.Quadro quadro() {
+		return animacao.quadros.get(atual);
+	}
+
+	private static String numero(float v) {
+		return v == (int) v ? String.valueOf((int) v) : String.valueOf(Math.round(v * 100) / 100f);
+	}
+
 	private interface Valor {
-		void mudou(int valor);
+		void mudou(float valor);
+	}
+
+	/** Campo de número sem limite, para o quadro atual */
+	private EditText campo(LinearLayout linha, String titulo, Valor acao) {
+		LinearLayout coluna = new LinearLayout(context);
+		coluna.setOrientation(LinearLayout.VERTICAL);
+		rotulo(coluna, titulo);
+		EditText campo = new EditText(context);
+		campo.setSingleLine(true);
+		campo.setTextColor(Color.WHITE);
+		campo.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL
+				| InputType.TYPE_NUMBER_FLAG_SIGNED);
+		campo.addTextChangedListener(new TextWatcher() {
+			@Override
+			public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+			}
+
+			@Override
+			public void onTextChanged(CharSequence s, int a, int b, int c) {
+			}
+
+			@Override
+			public void afterTextChanged(Editable texto) {
+				if (preenchendo) {
+					return;
+				}
+				try {
+					acao.mudou(Float.parseFloat(texto.toString().replace(',', '.')));
+					palco.parar();
+				} catch (NumberFormatException ignored) {
+					// campo vazio ou só o sinal
+				}
+			}
+		});
+		coluna.addView(campo);
+		linha.addView(coluna, new LinearLayout.LayoutParams(0, -2, 1));
+		return campo;
 	}
 
 	private interface Marcado {
@@ -172,30 +235,6 @@ public class UwuEditorAnimacao {
 		caixa.setChecked(inicial);
 		caixa.setOnCheckedChangeListener((b, marcado) -> acao.mudou(marcado));
 		linha.addView(caixa, new LinearLayout.LayoutParams(0, -2, 1));
-	}
-
-	private SeekBar barra(LinearLayout raiz, int maximo, int inicial, Valor acao) {
-		SeekBar barra = new SeekBar(context);
-		barra.setMax(maximo);
-		barra.setProgress(inicial);
-		barra.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-			@Override
-			public void onProgressChanged(SeekBar s, int valor, boolean daPessoa) {
-				if (daPessoa) {
-					acao.mudou(valor);
-				}
-			}
-
-			@Override
-			public void onStartTrackingTouch(SeekBar s) {
-			}
-
-			@Override
-			public void onStopTrackingTouch(SeekBar s) {
-			}
-		});
-		raiz.addView(barra, new LinearLayout.LayoutParams(-1, -2));
-		return barra;
 	}
 
 	/** Um dedo move a letra; dois dedos movem a tela. A cruz é o lugar normal. */
@@ -268,10 +307,10 @@ public class UwuEditorAnimacao {
 			float base = -(tinta.ascent() + tinta.descent()) / 2;
 
 			if (inicioPrevia != 0) {
-				float t = (SystemClock.uptimeMillis() - inicioPrevia)
-						/ (animacao.duracaoPrevia * 1000);
-				desenhar(tela, amostra, animacao.em(Math.min(1, t)), cx, cy + base, 1);
-				if (t < 1) {
+				float passou = (SystemClock.uptimeMillis() - inicioPrevia) / 1000f;
+				desenhar(tela, amostra, animacao.em(passou), cx, cy + base, 1);
+				// em loop, a prévia continua até tocar na tela
+				if (animacao.loop || passou < animacao.duracao()) {
 					postInvalidateOnAnimation();
 				}
 			} else {
@@ -293,7 +332,14 @@ public class UwuEditorAnimacao {
 				float forca) {
 			tinta.setColor(Color.WHITE);
 			tinta.setAlpha((int) (255 * q.a * forca));
-			tela.drawText(amostra, cx + q.x * zoom, cy + q.y * zoom, tinta);
+			float x = cx + q.x * zoom;
+			float y = cy + q.y * zoom;
+			float meioY = y - tinta.getTextSize() * 0.35f;
+			tela.save();
+			tela.rotate(q.r, x, meioY);
+			tela.scale(q.s, q.s, x, meioY);
+			tela.drawText(amostra, x, y, tinta);
+			tela.restore();
 		}
 	}
 }
