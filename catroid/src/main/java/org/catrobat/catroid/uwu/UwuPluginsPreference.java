@@ -7,6 +7,18 @@ import android.app.Fragment;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
+import android.database.Cursor;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.preference.PreferenceManager;
+import android.provider.DocumentsContract;
+import android.provider.DocumentsContract.Document;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.BaseAdapter;
+import android.widget.GridView;
 import android.graphics.Color;
 import android.net.Uri;
 import android.preference.Preference;
@@ -24,11 +36,15 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /** Item "Plugins" das configurações: lista, importa e apaga. */
 public class UwuPluginsPreference extends Preference {
 
 	private static final int PEDIDO = 4711;
+	private static final String CHAVE_PASTA = "uwu_pasta_plugins";
 
 	/** Atualiza a lista da janela aberta */
 	private static Runnable aoImportar;
@@ -113,11 +129,21 @@ public class UwuPluginsPreference extends Preference {
 		}
 	}
 
-	/** Igual aos addons: a tela pede o arquivo e recebe a resposta */
 	private void escolherArquivo(Activity activity) {
-		Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-		intent.addCategory(Intent.CATEGORY_OPENABLE);
-		intent.setType("*/*");
+		String salva = PreferenceManager.getDefaultSharedPreferences(activity)
+				.getString(CHAVE_PASTA, null);
+		if (salva == null) {
+			pedirPasta(activity);
+			return;
+		}
+		Uri arvore = Uri.parse(salva);
+		mostrarPainel(activity, arvore, DocumentsContract.getTreeDocumentId(arvore));
+	}
+
+	/** A pessoa libera a pasta uma única vez */
+	private static void pedirPasta(Activity activity) {
+		Toast.makeText(activity, "Escolha a pasta Download/uwucode", Toast.LENGTH_LONG).show();
+		Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
 		Fragment tela = activity.getFragmentManager().findFragmentById(R.id.content_frame);
 		if (tela != null) {
 			tela.startActivityForResult(intent, PEDIDO);
@@ -126,13 +152,131 @@ public class UwuPluginsPreference extends Preference {
 		}
 	}
 
-	/** Chamado pelo SettingsFragment quando um arquivo é escolhido */
+	/** Chamado pelo SettingsFragment quando a pasta é escolhida */
 	public static void receber(Activity activity, int pedido, int resultado, Intent dados) {
 		if (pedido != PEDIDO || resultado != Activity.RESULT_OK || activity == null
 				|| dados == null || dados.getData() == null) {
 			return;
 		}
-		Uri origem = dados.getData();
+		Uri arvore = dados.getData();
+		activity.getContentResolver().takePersistableUriPermission(arvore,
+				Intent.FLAG_GRANT_READ_URI_PERMISSION);
+		PreferenceManager.getDefaultSharedPreferences(activity).edit()
+				.putString(CHAVE_PASTA, arvore.toString()).apply();
+		mostrarPainel(activity, arvore, DocumentsContract.getTreeDocumentId(arvore));
+	}
+
+	/** Painel que sobe de baixo com o que há na pasta */
+	private static void mostrarPainel(final Activity activity, final Uri arvore, final String pasta) {
+		final List<String[]> itens = new ArrayList<>();
+		Uri filhos = DocumentsContract.buildChildDocumentsUriUsingTree(arvore, pasta);
+		String[] colunas = {Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME,
+				Document.COLUMN_MIME_TYPE};
+		try (Cursor c = activity.getContentResolver().query(filhos, colunas, null, null, null)) {
+			while (c != null && c.moveToNext()) {
+				itens.add(new String[] {c.getString(0), c.getString(1), c.getString(2)});
+			}
+		} catch (Exception e) {
+			// a pasta sumiu ou perdeu a permissão
+			pedirPasta(activity);
+			return;
+		}
+		// pastas primeiro, depois por nome
+		Collections.sort(itens, (a, b) -> {
+			boolean pa = Document.MIME_TYPE_DIR.equals(a[2]);
+			boolean pb = Document.MIME_TYPE_DIR.equals(b[2]);
+			return pa != pb ? (pa ? -1 : 1) : a[1].compareToIgnoreCase(b[1]);
+		});
+
+		float d = activity.getResources().getDisplayMetrics().density;
+		final Dialog painel = new Dialog(activity);
+		painel.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+		LinearLayout raiz = new LinearLayout(activity);
+		raiz.setOrientation(LinearLayout.VERTICAL);
+		GradientDrawable fundo = new GradientDrawable();
+		fundo.setColor(Color.parseColor("#1E1926"));
+		fundo.setCornerRadii(new float[] {28 * d, 28 * d, 28 * d, 28 * d, 0, 0, 0, 0});
+		raiz.setBackground(fundo);
+
+		View alca = new View(activity);
+		alca.setBackgroundColor(Color.LTGRAY);
+		LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams((int) (40 * d), (int) (4 * d));
+		ap.gravity = Gravity.CENTER_HORIZONTAL;
+		ap.setMargins(0, (int) (12 * d), 0, (int) (8 * d));
+		raiz.addView(alca, ap);
+
+		Button trocar = new Button(activity);
+		trocar.setText("Trocar pasta");
+		trocar.setOnClickListener(v -> {
+			painel.dismiss();
+			pedirPasta(activity);
+		});
+		raiz.addView(trocar);
+
+		if (itens.isEmpty()) {
+			TextView vazio = new TextView(activity);
+			vazio.setText("Pasta vazia");
+			vazio.setTextColor(Color.WHITE);
+			vazio.setGravity(Gravity.CENTER);
+			raiz.addView(vazio);
+		}
+
+		GridView grade = new GridView(activity);
+		grade.setNumColumns(3);
+		grade.setAdapter(new BaseAdapter() {
+			@Override
+			public int getCount() {
+				return itens.size();
+			}
+
+			@Override
+			public Object getItem(int posicao) {
+				return itens.get(posicao);
+			}
+
+			@Override
+			public long getItemId(int posicao) {
+				return posicao;
+			}
+
+			@Override
+			public View getView(int posicao, View velha, ViewGroup pai) {
+				TextView bloco = velha == null ? new TextView(activity) : (TextView) velha;
+				String[] item = itens.get(posicao);
+				String icone = Document.MIME_TYPE_DIR.equals(item[2]) ? "📁"
+						: item[1].endsWith(UwuPlugins.FIM) ? "🧩" : "📄";
+				bloco.setText(icone + "\n" + item[1]);
+				bloco.setTextColor(Color.parseColor("#F2E9F0"));
+				bloco.setTextSize(14);
+				bloco.setGravity(Gravity.CENTER);
+				bloco.setMaxLines(4);
+				bloco.setMinHeight((int) (110 * d));
+				bloco.setPadding((int) (6 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
+				return bloco;
+			}
+		});
+		grade.setOnItemClickListener((lista, view, posicao, id) -> {
+			String[] item = itens.get(posicao);
+			painel.dismiss();
+			if (Document.MIME_TYPE_DIR.equals(item[2])) {
+				mostrarPainel(activity, arvore, item[0]);
+			} else {
+				importar(activity, DocumentsContract.buildDocumentUriUsingTree(arvore, item[0]));
+			}
+		});
+		raiz.addView(grade, new LinearLayout.LayoutParams(-1, 0, 1));
+
+		painel.setContentView(raiz);
+		painel.show();
+		Window janela = painel.getWindow();
+		janela.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		janela.setGravity(Gravity.BOTTOM);
+		janela.setLayout(-1, (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.65f));
+		janela.setWindowAnimations(android.R.style.Animation_InputMethod);
+	}
+
+	private static void importar(Activity activity, Uri origem) {
 		File pasta = UwuPlugins.pasta(activity);
 		pasta.mkdirs();
 		File destino = new File(pasta, "p" + System.currentTimeMillis() + UwuPlugins.FIM);
