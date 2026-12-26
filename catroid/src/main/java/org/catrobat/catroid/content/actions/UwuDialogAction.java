@@ -2,7 +2,6 @@ package org.catrobat.catroid.content.actions;
 
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,13 +29,19 @@ public class UwuDialogAction extends Action {
 	private Formula velocidade;
 	private String estilo;
 	private String fonte;
+	/** X, Y, largura, altura, tamanho e cor */
+	private Formula[] medidas;
+
+	/** Fecha o diálogo que está na tela */
+	private static Runnable fecharAtual;
 
 	private boolean iniciado;
 	private volatile boolean terminado;
 	private View caixa;
 
 	public void configurar(Scope scope, Formula texto, Formula velocidade, String estilo,
-			String fonte) {
+			String fonte, Formula[] medidas) {
+		this.medidas = medidas;
 		this.fonte = fonte;
 		this.scope = scope;
 		this.texto = texto;
@@ -62,13 +67,16 @@ public class UwuDialogAction extends Action {
 			UwuAnimacao animacao = "por letra".equals(estilo) || "por palavra".equals(estilo)
 					? null : UwuAnimacao.carregar(estilo);
 			final UwuTextoView nova = new UwuTextoView(activity, mensagem,
-					"por palavra".equals(estilo), intervalo, animacao, carregarFonte());
+					"por palavra".equals(estilo), intervalo, animacao, carregarFonte(),
+					lerCor());
+			final float[] caixaNoJogo = {numero(0, 0), numero(1, -200), numero(2, 400),
+					numero(3, 200), numero(4, 100)};
 			caixa = nova;
 			caixaAtual = nova;
 			activity.runOnUiThread(new Runnable() {
 				@Override
 				public void run() {
-					mostrar(activity, nova);
+					mostrar(activity, nova, caixaNoJogo);
 				}
 			});
 		}
@@ -93,30 +101,60 @@ public class UwuDialogAction extends Action {
 		return porSegundo > 0 ? (long) (1000 / porSegundo) : 0;
 	}
 
-	private void mostrar(StageActivity activity, final UwuTextoView view) {
-		float d = activity.getResources().getDisplayMetrics().density;
-		GradientDrawable fundo = new GradientDrawable();
-		fundo.setColor(Color.parseColor("#EE121018"));
-		fundo.setCornerRadius(16 * d);
-		fundo.setStroke((int) (3 * d), Color.parseColor("#E0559E"));
-		view.setBackground(fundo);
-		int margem = (int) (16 * d);
-		view.setPadding(margem, margem, margem, margem);
+	private float numero(int indice, float padrao) {
+		try {
+			return medidas[indice].interpretFloat(scope);
+		} catch (Exception e) {
+			return padrao;
+		}
+	}
 
-		FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-				Gravity.BOTTOM);
-		params.setMargins(margem, margem, margem, margem);
+	private int lerCor() {
+		try {
+			return Color.parseColor(medidas[5].interpretString(scope).trim());
+		} catch (Exception e) {
+			return Color.WHITE;
+		}
+	}
+
+	/** Coloca a caixa invisível usando as coordenadas do jogo: 0,0 é o centro */
+	private void mostrar(StageActivity activity, final UwuTextoView view, float[] caixa) {
+		View tela = activity.findViewById(android.R.id.content);
+		float larguraJogo = 720;
+		float alturaJogo = 1280;
+		try {
+			larguraJogo = ProjectManager.getInstance().getCurrentProject()
+					.getXmlHeader().virtualScreenWidth;
+			alturaJogo = ProjectManager.getInstance().getCurrentProject()
+					.getXmlHeader().virtualScreenHeight;
+		} catch (Exception ignored) {
+			// fica o tamanho padrão
+		}
+		float escala = Math.min(tela.getWidth() / larguraJogo, tela.getHeight() / alturaJogo);
+		int largura = Math.max(1, (int) (caixa[2] * escala));
+		int altura = Math.max(1, (int) (caixa[3] * escala));
+		view.definirTamanho(48 * escala * caixa[4] / 100);
+
+		FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(largura, altura,
+				Gravity.TOP | Gravity.LEFT);
+		params.leftMargin = (int) (tela.getWidth() / 2f + caixa[0] * escala - largura / 2f);
+		params.topMargin = (int) (tela.getHeight() / 2f - caixa[1] * escala - altura / 2f);
 		activity.addContentView(view, params);
-		// deixa as letras animadas saírem um pouco da caixa
 		((ViewGroup) view.getParent()).setClipChildren(false);
 
-		view.setOnClickListener(v -> {
-			if (view.terminou()) {
-				remover(view);
-				terminado = true;
-			} else {
-				view.completar();
+		// sem clique: os toques passam para o jogo, e quem fecha é o bloco Pular diálogo
+		fecharAtual = () -> {
+			remover(view);
+			terminado = true;
+		};
+	}
+
+	public static void pular() {
+		new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+			Runnable fechar = fecharAtual;
+			fecharAtual = null;
+			if (fechar != null) {
+				fechar.run();
 			}
 		});
 	}
