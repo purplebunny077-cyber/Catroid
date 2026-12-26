@@ -97,6 +97,15 @@
             android:id="@+id/brick_uwu_dialog_cor"
             style="@style/BrickEditText" />
 
+        <TextView
+            style="@style/BrickText.SingleLine"
+            android:text="@string/uwu_espaco"
+            app:layout_newLine="true" />
+
+        <TextView
+            android:id="@+id/brick_uwu_dialog_espaco"
+            style="@style/BrickEditText" />
+
     </org.catrobat.catroid.ui.BrickLayout>
 
 </LinearLayout>
