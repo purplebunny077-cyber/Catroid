@@ -1,6 +1,7 @@
 package org.catrobat.catroid.uwu;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import org.catrobat.catroid.ProjectManager;
 import org.json.JSONObject;
@@ -13,13 +14,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
-/** Plugins do uwucode: os que vêm no app e os importados (.uwuplugin). */
+/** Plugins do uwucode: tudo o que está na pasta files/plugins do app. */
 public final class UwuPlugins {
 
 	public static final String FIM = ".uwuplugin";
@@ -29,7 +32,6 @@ public final class UwuPlugins {
 		public String nome;
 		public String efeito;
 		public float forca = 1;
-		public boolean doApp;
 	}
 
 	/** Força de cada efeito ligado no projeto aberto */
@@ -44,30 +46,52 @@ public final class UwuPlugins {
 	private UwuPlugins() {
 	}
 
-	private static Plugin doApp(String id, String nome) {
-		Plugin p = new Plugin();
-		p.id = id;
-		p.nome = nome;
-		p.efeito = id;
-		p.doApp = true;
-		return p;
+	/** Android/data/com.uwucode.app/files/plugins */
+	public static File pasta(Context context) {
+		File base = context.getExternalFilesDir(null);
+		return new File(base != null ? base : context.getFilesDir(), "plugins");
 	}
 
-	public static File pasta(Context context) {
-		return new File(context.getFilesDir(), "uwu_plugins");
+	/** Coloca na pasta os plugins que vêm no app, uma única vez cada */
+	private static void criarDoApp(Context context) {
+		criar(context, "gelatina", "Gelatina");
+		criar(context, "profundidade", "Profundidade");
+	}
+
+	private static void criar(Context context, String id, String nome) {
+		SharedPreferences prefs = context.getSharedPreferences("uwu_plugins", Context.MODE_PRIVATE);
+		if (prefs.getBoolean(id, false)) {
+			// já foi criado; se a pessoa apagou, continua apagado
+			return;
+		}
+		pasta(context).mkdirs();
+		try (ZipOutputStream zip = new ZipOutputStream(
+				new FileOutputStream(new File(pasta(context), id + FIM)))) {
+			zip.putNextEntry(new ZipEntry("plugin.json"));
+			String json = "{\"nome\": \"" + nome + "\", \"efeito\": \"" + id + "\", \"forca\": 1}";
+			zip.write(json.getBytes(StandardCharsets.UTF_8));
+			zip.closeEntry();
+		} catch (IOException e) {
+			return;
+		}
+		prefs.edit().putBoolean(id, true).apply();
 	}
 
 	public static List<Plugin> todos(Context context) {
+		criarDoApp(context);
 		List<Plugin> lista = new ArrayList<>();
-		lista.add(doApp("gelatina", "Gelatina"));
-		lista.add(doApp("profundidade", "Profundidade"));
 		File[] arquivos = pasta(context).listFiles();
 		if (arquivos != null) {
+			Arrays.sort(arquivos);
 			for (File arquivo : arquivos) {
+				String nome = arquivo.getName();
+				if (!nome.endsWith(FIM)) {
+					continue;
+				}
 				try (InputStream entrada = new FileInputStream(arquivo)) {
 					Plugin p = ler(entrada);
 					if (p != null) {
-						p.id = arquivo.getName();
+						p.id = nome.substring(0, nome.length() - FIM.length());
 						lista.add(p);
 					}
 				} catch (IOException ignored) {
