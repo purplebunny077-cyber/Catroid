@@ -531,7 +531,8 @@ class CategoryListItems {
             R.string.formula_editor_function_join3,
             R.string.formula_editor_function_regex,
             R.string.formula_editor_function_regex_assistant,
-            R.string.formula_editor_function_flatten
+            R.string.formula_editor_function_flatten,
+            R.string.formula_editor_function_tecla_apertada
         )
         private val STRING_PARAMS = listOf(
             R.string.formula_editor_function_length_parameter,
@@ -541,7 +542,8 @@ class CategoryListItems {
             R.string.formula_editor_function_join3_parameter,
             R.string.formula_editor_function_regex_parameter,
             R.string.formula_editor_function_no_parameter,
-            R.string.formula_editor_function_flatten_parameter
+            R.string.formula_editor_function_flatten_parameter,
+            R.string.formula_editor_function_tecla_apertada_parameter
         )
         private val LIST_FUNCTIONS = listOf(
             R.string.formula_editor_function_number_of_items,
