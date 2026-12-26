@@ -237,6 +237,12 @@ public class SettingsFragment extends PreferenceFragment {
 	}
 
 	@Override
+	public void onActivityResult(int requestCode, int resultCode, Intent data) {
+		super.onActivityResult(requestCode, resultCode, data);
+		org.catrobat.catroid.uwu.UwuPluginsPreference.receber(getActivity(), requestCode, resultCode, data);
+	}
+
+	@Override
 	public void onResume() {
 		super.onResume();
 		((AppCompatActivity) getActivity()).getSupportActionBar().setTitle(R.string.preference_title);
