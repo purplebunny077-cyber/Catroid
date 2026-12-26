@@ -303,6 +303,7 @@ public class Look extends Image {
 	private float energia;
 	private float fase;
 	private boolean desenhandoSombra;
+	private org.catrobat.catroid.uwu.UwuLua.Estado estadoLua;
 
 	/** Desenha a imagem com os plugins ligados no projeto */
 	private void desenharComPlugins(Batch batch) {
@@ -347,8 +348,36 @@ public class Look extends Image {
 			batch.setShader(shader);
 		}
 
-		super.draw(batch, this.alpha);
+		if (efeitos.lua.isEmpty()) {
+			super.draw(batch, this.alpha);
+		} else {
+			desenharComLua(batch, efeitos.lua, ehFundo);
+		}
 		setScale(escalaX, escalaY);
+	}
+
+	/** Aplica o ajuste só enquanto desenha e devolve o objeto como estava */
+	private void desenharComLua(Batch batch, java.util.List<java.io.File> plugins, boolean ehFundo) {
+		if (estadoLua == null) {
+			estadoLua = new org.catrobat.catroid.uwu.UwuLua.Estado();
+		}
+		float x = getX();
+		float y = getY();
+		float giro = getRotation();
+		org.catrobat.catroid.uwu.UwuLua.Ajuste a = estadoLua.calcular(plugins,
+				x + getWidth() / 2f, y + getHeight() / 2f, getWidth(), getHeight(), ehFundo,
+				ehDeClone(), com.badlogic.gdx.Gdx.graphics.getDeltaTime());
+		float sx = getScaleX();
+		float sy = getScaleY();
+		desenhandoSombra = true;
+		setPosition(x + a.dx, y + a.dy);
+		setRotation(giro + a.rotacao);
+		setScale(sx * a.escalaX, sy * a.escalaY);
+		super.draw(batch, this.alpha * a.alfa);
+		setScale(sx, sy);
+		setRotation(giro);
+		setPosition(x, y);
+		desenhandoSombra = false;
 	}
 
 	@Override
