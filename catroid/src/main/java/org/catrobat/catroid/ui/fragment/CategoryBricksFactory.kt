@@ -582,6 +582,7 @@ open class CategoryBricksFactory {
         looksBrickList.add(ShowBrick())
         looksBrickList.add(AskBrick(context.getString(R.string.brick_ask_default_question)))
         looksBrickList.add(UwuDialogBrick(context.getString(R.string.brick_uwu_dialog_padrao)))
+        looksBrickList.add(org.catrobat.catroid.content.bricks.UwuPularDialogoBrick())
         if (!isBackgroundSprite) {
             looksBrickList.add(SayBubbleBrick(context.getString(R.string.brick_say_bubble_default_value)))
             looksBrickList.add(
@@ -1247,6 +1248,7 @@ open class CategoryBricksFactory {
         when (brick) {
             is AskBrick -> category = res.getString(R.string.category_looks)
             is UwuDialogBrick -> category = res.getString(R.string.category_looks)
+            is org.catrobat.catroid.content.bricks.UwuPularDialogoBrick -> category = res.getString(R.string.category_looks)
             is AskSpeechBrick -> category = res.getString(R.string.category_sound)
             is FaceNameTrainBrick -> category = res.getString(R.string.category_device)
             is LookRequestBrick -> category = res.getString(R.string.category_looks)
