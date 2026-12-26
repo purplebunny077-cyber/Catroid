@@ -454,6 +454,21 @@ public class FormulaElement implements Serializable {
 		}
 
 		switch (function) {
+			case TECLA_APERTADA:
+				return booleanToDouble(org.catrobat.catroid.uwu.UwuTeclado
+						.apertada(String.valueOf(arguments.get(0))));
+			case TECLAS_JUNTAS:
+				return booleanToDouble(org.catrobat.catroid.uwu.UwuTeclado
+						.juntas(String.valueOf(arguments.get(0))));
+			case TECLA_SEQUENCIA:
+				double segundos = 1;
+				try {
+					segundos = Double.parseDouble(String.valueOf(arguments.get(1)));
+				} catch (NumberFormatException ignored) {
+					// fica 1 segundo
+				}
+				return booleanToDouble(org.catrobat.catroid.uwu.UwuTeclado
+						.sequencia(String.valueOf(arguments.get(0)), segundos));
 			case LETTER:
 				return interpretFunctionLetter(arguments.get(0), arguments.get(1));
 			case SUBTEXT:
