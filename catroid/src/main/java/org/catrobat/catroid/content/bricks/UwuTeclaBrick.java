@@ -34,7 +34,7 @@ public class UwuTeclaBrick extends WhenConditionBrick {
 		UwuTeclaScript script = new UwuTeclaScript(tipo);
 		UwuTeclaBrick brick = (UwuTeclaBrick) script.getScriptBrick();
 		if (tipo == UwuTeclaScript.REPETINDO) {
-			script.getBrickList().add(new RepeatUntilBrick(solta(script.getTeclas())));
+			script.getBrickList().add(new UwuRepetirSoltarBrick(solta(script.getTeclas())));
 		}
 		brick.atualizar();
 		return brick;
