@@ -394,6 +394,7 @@ open class CategoryBricksFactory {
         )
         val ifConditionFormula = Formula(ifConditionFormulaElement)
         val controlBrickList: MutableList<Brick> = ArrayList()
+        controlBrickList.add(org.catrobat.catroid.content.bricks.UwuLuaBrick())
         controlBrickList.add(WaitBrick(BrickValues.WAIT))
         controlBrickList.add(NoteBrick(context.getString(R.string.brick_note_default_value)))
         controlBrickList.add(ForeverBrick())
