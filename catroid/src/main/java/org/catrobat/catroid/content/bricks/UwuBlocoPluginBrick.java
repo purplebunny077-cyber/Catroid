@@ -1,128 +1,124 @@
-/*
- * Catroid: An on-device visual programming system for Android devices
- * Copyright (C) 2010-2025 The Catrobat Team
- * (<http://developer.catrobat.org/credits>)
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as
- * published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version.
- *
- * An additional term exception under section 7 of the GNU Affero
- * General Public License, version 3, is available at
- * http://developer.catrobat.org/license_additional_term
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU Affero General Public License for more details.
- *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
+package org.catrobat.catroid.content.bricks;
 
-package org.catrobat.catroid.ui.fragment
+import android.app.AlertDialog;
+import android.content.Context;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-import android.preference.PreferenceManager
-import android.view.View
-import androidx.fragment.app.FragmentActivity
-import org.catrobat.catroid.ProjectManager
-import org.catrobat.catroid.R
-import org.catrobat.catroid.ui.adapter.BrickCategoryAdapter
-import org.catrobat.catroid.ui.settingsfragments.AccessibilityProfile
-import org.catrobat.catroid.ui.settingsfragments.RaspberryPiSettingsFragment
-import org.catrobat.catroid.ui.settingsfragments.SettingsFragment
-import java.util.ArrayList
+import org.catrobat.catroid.CatroidApplication;
+import org.catrobat.catroid.R;
+import org.catrobat.catroid.content.Sprite;
+import org.catrobat.catroid.content.actions.ScriptSequenceAction;
+import org.catrobat.catroid.uwu.UwuMotorLua;
+import org.catrobat.catroid.uwu.UwuPlugins;
 
-class BrickCategoryListBuilder(private val activity: FragmentActivity) {
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
-    private fun onlyBeginnerBricks(): Boolean = PreferenceManager.getDefaultSharedPreferences(activity).getBoolean(
-        AccessibilityProfile.BEGINNER_BRICKS, false)
+/** Bloco criado por um plugin Lua. */
+public class UwuBlocoPluginBrick extends BrickBaseType {
 
-    @SuppressWarnings("ComplexMethod")
-    fun getBrickCategoryViews(): MutableList<View> {
-        val categories: MutableList<View> = ArrayList()
-        val inflater = activity.layoutInflater
+	private static final long serialVersionUID = 1L;
 
-        categories.add(inflater.inflate(R.layout.brick_category_recently_used, null))
+	private String plugin = "";
+	private String nome = "";
+	private ArrayList<String> campos = new ArrayList<>();
+	private ArrayList<String> valores = new ArrayList<>();
 
-        if (SettingsFragment.isEmroiderySharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_embroidery, null))
-        }
-        if (SettingsFragment.isPlotSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_plot, null))
-            categories.add(inflater.inflate(R.layout.brick_category_laser, null))
-        }
-        if (SettingsFragment.isMindstormsNXTSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_lego_nxt, null))
-        }
-        if (SettingsFragment.isMindstormsEV3SharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_lego_ev3, null))
-        }
-        if (SettingsFragment.isDroneSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_drone, null))
-        }
-        if (SettingsFragment.isJSSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_drone_js, null))
-        }
-        if (SettingsFragment.isArduinoSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_arduino, null))
-        }
-        if (RaspberryPiSettingsFragment.isRaspiSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_raspi, null))
-        }
-        if (SettingsFragment.isPhiroSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_phiro, null))
-        }
-        if (ProjectManager.getInstance().currentProject.isCastProject) {
-            categories.add(inflater.inflate(R.layout.brick_category_chromecast, null))
-        }
+	public UwuBlocoPluginBrick() {
+	}
 
-        categories.add(inflater.inflate(R.layout.brick_category_event, null))
-        categories.add(inflater.inflate(R.layout.brick_category_control, null))
-        categories.add(inflater.inflate(R.layout.brick_category_motion, null))
-        categories.add(inflater.inflate(R.layout.brick_category_sound, null))
-        categories.add(inflater.inflate(R.layout.brick_category_looks, null))
+	/** Os blocos dos plugins ligados neste projeto, para a lista */
+	public static List<Brick> lista() {
+		List<Brick> lista = new ArrayList<>();
+		for (File arquivo : UwuPlugins.ativos(CatroidApplication.getAppContext()).lua) {
+			for (UwuMotorLua.Bloco bloco : UwuMotorLua.doArquivo(arquivo).blocos.values()) {
+				UwuBlocoPluginBrick brick = new UwuBlocoPluginBrick();
+				brick.plugin = arquivo.getName();
+				brick.nome = bloco.nome;
+				for (String campo : bloco.campos) {
+					brick.campos.add(campo);
+					brick.valores.add("0");
+				}
+				lista.add(brick);
+			}
+		}
+		return lista;
+	}
 
-        if (!onlyBeginnerBricks()) {
-            categories.add(inflater.inflate(R.layout.brick_category_pen, null))
-        }
+	@Override
+	public Brick clone() throws CloneNotSupportedException {
+		UwuBlocoPluginBrick copia = (UwuBlocoPluginBrick) super.clone();
+		copia.campos = new ArrayList<>(campos);
+		copia.valores = new ArrayList<>(valores);
+		return copia;
+	}
 
-        categories.add(inflater.inflate(R.layout.brick_category_data, null))
-        categories.add(inflater.inflate(R.layout.brick_category_device, null))
+	@Override
+	public int getViewResource() {
+		return R.layout.brick_uwu_plugin;
+	}
 
-        if (!onlyBeginnerBricks()) {
-            categories.add(inflater.inflate(R.layout.brick_category_userbrick, null))
-        }
-        if (SettingsFragment.isTestSharedPreferenceEnabled(activity)) {
-            categories.add(inflater.inflate(R.layout.brick_category_assert, null))
-        }
+	private String resumo() {
+		StringBuilder texto = new StringBuilder();
+		for (int i = 0; i < campos.size(); i++) {
+			texto.append(i > 0 ? "\n" : "").append(campos.get(i)).append(": ").append(valores.get(i));
+		}
+		return texto.toString();
+	}
 
-        categories.add(categoriaPlugins(inflater.inflate(R.layout.brick_category_control, null)))
+	@Override
+	public View getView(Context context) {
+		View v = super.getView(context);
+		((TextView) v.findViewById(R.id.brick_uwu_plugin_nome)).setText(nome);
+		TextView campo = v.findViewById(R.id.brick_uwu_plugin_valores);
+		campo.setText(resumo());
+		campo.setVisibility(campos.isEmpty() ? View.GONE : View.VISIBLE);
+		campo.setOnClickListener(view -> editar(context, campo));
+		return v;
+	}
 
-        return categories
-    }
+	@Override
+	public View getPrototypeView(Context context) {
+		View v = super.getPrototypeView(context);
+		View campo = v.findViewById(R.id.brick_uwu_plugin_valores);
+		campo.setOnClickListener(null);
+		campo.setClickable(false);
+		return v;
+	}
 
-    /** Copia o visual de uma categoria e troca o nome */
-    private fun categoriaPlugins(view: View): View {
-        fun renomear(v: View) {
-            if (v is android.widget.TextView) v.text = "Plugins"
-            if (v is android.view.ViewGroup) {
-                for (i in 0 until v.childCount) renomear(v.getChildAt(i))
-            }
-        }
-        renomear(view)
-        return view
-    }
+	private void editar(Context context, final TextView alvo) {
+		LinearLayout coluna = new LinearLayout(context);
+		coluna.setOrientation(LinearLayout.VERTICAL);
+		final List<EditText> entradas = new ArrayList<>();
+		for (int i = 0; i < campos.size(); i++) {
+			TextView rotulo = new TextView(context);
+			rotulo.setText(campos.get(i));
+			coluna.addView(rotulo);
+			EditText entrada = new EditText(context);
+			entrada.setText(valores.get(i));
+			coluna.addView(entrada);
+			entradas.add(entrada);
+		}
+		new AlertDialog.Builder(context)
+				.setTitle(nome)
+				.setView(coluna)
+				.setPositiveButton("OK", (d, w) -> {
+					for (int i = 0; i < entradas.size(); i++) {
+						valores.set(i, entradas.get(i).getText().toString());
+					}
+					alvo.setText(resumo());
+				})
+				.setNegativeButton("Cancelar", null)
+				.show();
+	}
 
-    fun getCategoryNames(): List<String> {
-        val categoryNames = arrayListOf<String>()
-
-        val brickCategoryAdapter = BrickCategoryAdapter(getBrickCategoryViews())
-        for (categoryIndex in 0 until brickCategoryAdapter.count) {
-            categoryNames.add(brickCategoryAdapter.getItem(categoryIndex))
-        }
-
-        return categoryNames
-    }
+	@Override
+	public void addActionToSequence(Sprite sprite, ScriptSequenceAction sequence) {
+		sequence.addAction(sprite.getActionFactory().createUwuBlocoPluginAction(sprite, sequence,
+				plugin, nome, new ArrayList<>(valores)));
+	}
 }
