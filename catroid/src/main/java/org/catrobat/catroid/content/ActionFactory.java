@@ -1004,6 +1004,14 @@ public class ActionFactory extends Actions {
 				org.catrobat.catroid.content.actions.UwuDialogAction::pular);
 	}
 
+	public Action createUwuLuaAction(Sprite sprite, SequenceAction sequence, String codigo) {
+		org.catrobat.catroid.content.actions.UwuLuaAction action =
+				new org.catrobat.catroid.content.actions.UwuLuaAction();
+		action.configurar(new Scope(ProjectManager.getInstance().getCurrentProject(), sprite,
+				sequence), codigo);
+		return action;
+	}
+
 	public Action createAskAction(Sprite sprite, SequenceAction sequence, Formula questionFormula,
 			UserVariable answerVariable) {
 		AskAction action = Actions.action(AskAction.class);
