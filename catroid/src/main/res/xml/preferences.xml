@@ -47,6 +47,12 @@
         android:summary="Faz o dispositivo_é_PC valer verdadeiro, para testar"
         android:title="Simular PC" />
 
+    <CheckBoxPreference
+        android:defaultValue="false"
+        android:key="setting_uwu_lua_livre"
+        android:summary="Cuidado: o código pode acessar tudo do app e apagar projetos. Use só plugins de confiança."
+        android:title="Lua sem limite" />
+
     <org.catrobat.catroid.uwu.UwuPluginsPreference
         android:key="setting_uwu_plugins_tela"
         android:persistent="false"
