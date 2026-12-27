@@ -71,7 +71,11 @@ public final class UwuMotorLua {
 	}
 
 	/** Faz o luajava enxergar também as classes do app */
-	private static final class Java extends LuajavaLib {
+	/** Precisa ser público: o LuaJ cria esta classe por reflexão */
+	public static class Java extends LuajavaLib {
+		public Java() {
+		}
+
 		protected Class classForName(String nome) throws ClassNotFoundException {
 			return Class.forName(nome, true, CatroidApplication.class.getClassLoader());
 		}
