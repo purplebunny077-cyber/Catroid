@@ -1,69 +1,29 @@
-package org.catrobat.catroid.content.actions;
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
 
-import com.badlogic.gdx.scenes.scene2d.Action;
+    <CheckBox
+        android:id="@+id/brick_checkbox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:visibility="gone" />
 
-import org.catrobat.catroid.CatroidApplication;
-import org.catrobat.catroid.content.Scope;
-import org.catrobat.catroid.uwu.UwuMotorLua;
-import org.catrobat.catroid.uwu.UwuPlugins;
-import org.luaj.vm2.LuaValue;
+    <org.catrobat.catroid.ui.BrickLayout style="@style/BrickContainer.Look.Big">
 
-import java.io.File;
-import java.util.List;
+        <TextView
+            android:id="@+id/brick_uwu_plugin_nome"
+            style="@style/BrickText.SingleLine" />
 
-/** Roda a função de um bloco criado por plugin. */
-public class UwuBlocoPluginAction extends Action {
+        <TextView
+            android:id="@+id/brick_uwu_plugin_valores"
+            style="@style/BrickEditText"
+            app:layout_newLine="true" />
 
-	private Scope scope;
-	private String plugin;
-	private String nome;
-	private List<String> valores;
-	private boolean quebrado;
+    </org.catrobat.catroid.ui.BrickLayout>
 
-	public void configurar(Scope scope, String plugin, String nome, List<String> valores) {
-		this.scope = scope;
-		this.plugin = plugin;
-		this.nome = nome;
-		this.valores = valores;
-	}
-
-	@Override
-	public boolean act(float delta) {
-		if (quebrado) {
-			return true;
-		}
-		try {
-			File arquivo = new File(UwuPlugins.pasta(CatroidApplication.getAppContext()), plugin);
-			UwuMotorLua motor = UwuMotorLua.doArquivo(arquivo);
-			UwuMotorLua.Bloco bloco = motor.blocos.get(nome);
-			if (bloco == null) {
-				throw new IllegalStateException("o bloco não existe mais no plugin");
-			}
-			motor.usar(scope);
-			motor.reiniciarLimite();
-			motor.g.set("dt", LuaValue.valueOf(delta));
-			LuaValue[] args = new LuaValue[valores.size()];
-			for (int i = 0; i < args.length; i++) {
-				args[i] = converter(valores.get(i));
-			}
-			bloco.funcao.invoke(LuaValue.varargsOf(args));
-		} catch (Throwable erro) {
-			quebrado = true;
-			UwuMotorLua.avisar(nome + ": " + erro.getMessage());
-		}
-		return true;
-	}
-
-	/** número, verdadeiro/falso ou texto */
-	private static LuaValue converter(String texto) {
-		String t = texto.trim();
-		if ("true".equals(t) || "false".equals(t)) {
-			return LuaValue.valueOf("true".equals(t));
-		}
-		try {
-			return LuaValue.valueOf(Double.parseDouble(t.replace(',', '.')));
-		} catch (NumberFormatException e) {
-			return LuaValue.valueOf(texto);
-		}
-	}
-}
+</LinearLayout>
