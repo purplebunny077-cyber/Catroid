@@ -98,7 +98,21 @@ class BrickCategoryListBuilder(private val activity: FragmentActivity) {
             categories.add(inflater.inflate(R.layout.brick_category_assert, null))
         }
 
+        categories.add(categoriaPlugins(inflater.inflate(R.layout.brick_category_control, null)))
+
         return categories
+    }
+
+    /** Copia o visual de uma categoria e troca o nome */
+    private fun categoriaPlugins(view: View): View {
+        fun renomear(v: View) {
+            if (v is android.widget.TextView) v.text = "Plugins"
+            if (v is android.view.ViewGroup) {
+                for (i in 0 until v.childCount) renomear(v.getChildAt(i))
+            }
+        }
+        renomear(view)
+        return view
     }
 
     fun getCategoryNames(): List<String> {
