@@ -265,6 +265,7 @@ open class CategoryBricksFactory {
 
     fun getBricks(category: String, isBackgroundSprite: Boolean, context: Context): List<Brick> {
         when (category) {
+            "Plugins" -> return org.catrobat.catroid.content.bricks.UwuBlocoPluginBrick.lista()
             context.getString(R.string.category_recently_used) -> return setupRecentBricksCategoryList(
                 isBackgroundSprite
             )
@@ -1253,6 +1254,7 @@ open class CategoryBricksFactory {
         when (brick) {
             is AskBrick -> category = res.getString(R.string.category_looks)
             is UwuDialogBrick -> category = res.getString(R.string.category_looks)
+            is org.catrobat.catroid.content.bricks.UwuBlocoPluginBrick -> category = "Plugins"
             is org.catrobat.catroid.content.bricks.UwuPularDialogoBrick -> category = res.getString(R.string.category_looks)
             is AskSpeechBrick -> category = res.getString(R.string.category_sound)
             is FaceNameTrainBrick -> category = res.getString(R.string.category_device)
