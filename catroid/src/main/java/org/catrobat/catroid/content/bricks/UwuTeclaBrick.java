@@ -40,8 +40,17 @@ public class UwuTeclaBrick extends WhenConditionBrick {
 		return brick;
 	}
 
+	/** usado só se a busca de blocos entregar um script de outro tipo */
+	private transient UwuTeclaScript reserva;
+
 	private UwuTeclaScript tecla() {
-		return (UwuTeclaScript) getScript();
+		if (getScript() instanceof UwuTeclaScript) {
+			return (UwuTeclaScript) getScript();
+		}
+		if (reserva == null) {
+			reserva = new UwuTeclaScript();
+		}
+		return reserva;
 	}
 
 	private static FormulaElement texto(String valor) {
