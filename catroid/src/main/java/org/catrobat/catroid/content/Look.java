@@ -373,7 +373,17 @@ public class Look extends Image {
 		setPosition(x + a.dx, y + a.dy);
 		setRotation(giro + a.rotacao);
 		setScale(sx * a.escalaX, sy * a.escalaY);
+		com.badlogic.gdx.graphics.glutils.ShaderProgram antes = batch.getShader();
+		com.badlogic.gdx.graphics.glutils.ShaderProgram efeito = a.shader == null ? null
+				: org.catrobat.catroid.uwu.UwuShaders.obter(a.shader);
+		if (efeito != null) {
+			batch.setShader(efeito);
+			org.catrobat.catroid.uwu.UwuShaders.valores(efeito, a.valor, getWidth(), getHeight());
+		}
 		super.draw(batch, this.alpha * a.alfa);
+		if (efeito != null) {
+			batch.setShader(antes);
+		}
 		setScale(sx, sy);
 		setRotation(giro);
 		setPosition(x, y);
