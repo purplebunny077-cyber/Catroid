@@ -1012,6 +1012,15 @@ public class ActionFactory extends Actions {
 		return action;
 	}
 
+	public Action createUwuBlocoPluginAction(Sprite sprite, SequenceAction sequence, String plugin,
+			String nome, java.util.List<String> valores) {
+		org.catrobat.catroid.content.actions.UwuBlocoPluginAction action =
+				new org.catrobat.catroid.content.actions.UwuBlocoPluginAction();
+		action.configurar(new Scope(ProjectManager.getInstance().getCurrentProject(), sprite,
+				sequence), plugin, nome, valores);
+		return action;
+	}
+
 	public Action createAskAction(Sprite sprite, SequenceAction sequence, Formula questionFormula,
 			UserVariable answerVariable) {
 		AskAction action = Actions.action(AskAction.class);
