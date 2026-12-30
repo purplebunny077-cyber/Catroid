@@ -188,6 +188,14 @@
                android:text="@string/uwu_plugins_projeto" />
 
            <TextView
+               android:id="@+id/uwu_exportar_apk"
+               android:layout_width="match_parent"
+               android:layout_height="wrap_content"
+               android:padding="@dimen/material_design_spacing_x_large"
+               android:background="@drawable/button_background_selector_dark"
+               android:text="@string/uwu_exportar" />
+
+           <TextView
                android:id="@+id/uwu_addons_importar"
                android:layout_width="match_parent"
                android:layout_height="wrap_content"
