@@ -24,7 +24,14 @@ jobs:
           for n in ic_launcher ic_launcher_round; do
             echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@mipmap/uwu_icone"/><foreground android:drawable="@android:color/transparent"/></adaptive-icon>' > $RES/mipmap-anydpi-v26/$n.xml
           done
-      - run: chmod +x gradlew
+      - name: Criar o app modelo
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleStandaloneDebug
+          APK=$(find catroid/build/outputs/apk/standalone -name '*.apk' | head -1)
+          mkdir -p catroid/src/main/assets
+          cp "$APK" catroid/src/main/assets/uwu_modelo.apk
+          rm "$APK"
       - run: ./gradlew assembleCatroidDebug
       - uses: actions/upload-artifact@v4
         with:
