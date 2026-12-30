@@ -306,6 +306,7 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
             val mainMenuSplashscreenBinding =
                 ActivityMainMenuSplashscreenBinding.inflate(layoutInflater)
             setContentView(mainMenuSplashscreenBinding.root)
+            mostrarCarregamento()
             if (oldPrivacyPolicy == Constants.CATROBAT_TERMS_OF_USE_ACCEPTED) {
                 prepareStandaloneProject()
             }
@@ -427,15 +428,20 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
 
     private fun prepareStandaloneProject() {
         try {
-            val inputStream = assets.open(BuildConfig.START_PROJECT + ".zip")
+            val jogo = dadosDoJogo()
+            inicioCarregamento = android.os.SystemClock.elapsedRealtime()
+            val inputStream = assets.open(
+                if (jogo != null) "uwu_jogo.zip" else BuildConfig.START_PROJECT + ".zip"
+            )
             val projectDir = File(
                 FlavoredConstants.DEFAULT_ROOT_DIRECTORY,
                 FileMetaDataExtractor.encodeSpecialCharsForFileSystem(
-                    BuildConfig.PROJECT_NAME
+                    jogo?.optString("projeto") ?: BuildConfig.PROJECT_NAME
                 )
             )
             ZipArchiver()
                 .unzip(inputStream, projectDir)
+            if (jogo != null) prepararPlugins(jogo)
             ProjectLoader(projectDir, this)
                 .setListener(this)
                 .loadProjectAsync()
@@ -446,10 +452,59 @@ class MainMenuActivity : BaseCastActivity(), ProjectLoadListener {
 
     override fun onLoadFinished(success: Boolean) {
         if (BuildConfig.FEATURE_APK_GENERATOR_ENABLED && success) {
-            startActivityForResult(
-                Intent(this, StageActivity::class.java), StageActivity.REQUEST_START_STAGE
-            )
+            // a tela de carregamento fica pelo menos o tempo escolhido ao exportar
+            val minimo = ((dadosDoJogo()?.optDouble("segundos", 0.0) ?: 0.0) * 1000).toLong()
+            val falta = minimo - (android.os.SystemClock.elapsedRealtime() - inicioCarregamento)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                startActivityForResult(
+                    Intent(this, StageActivity::class.java), StageActivity.REQUEST_START_STAGE
+                )
+            }, falta.coerceAtLeast(0))
         }
+    }
+
+    private var inicioCarregamento = 0L
+
+    /** O jogo exportado leva os plugins e o modo do Lua junto */
+    private fun prepararPlugins(jogo: org.json.JSONObject) {
+        android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
+            .putBoolean("setting_uwu_lua_livre", jogo.optBoolean("luaLivre")).apply()
+        val pasta = org.catrobat.catroid.uwu.UwuPlugins.pasta(this)
+        pasta.mkdirs()
+        assets.list("uwu_plugins")?.forEach { nome ->
+            assets.open("uwu_plugins/$nome").use { entrada ->
+                File(pasta, nome).outputStream().use { saida -> entrada.copyTo(saida) }
+            }
+        }
+    }
+
+    /** Escrito pelo exportador dentro do APK do jogo; null no app normal */
+    private fun dadosDoJogo(): org.json.JSONObject? = try {
+        assets.open("uwu_jogo.json").bufferedReader().use { org.json.JSONObject(it.readText()) }
+    } catch (e: IOException) {
+        null
+    }
+
+    /** Imagem e cor de fundo escolhidas pelo autor do jogo */
+    private fun mostrarCarregamento() {
+        val jogo = dadosDoJogo() ?: return
+        val imagem = android.widget.ImageView(this)
+        imagem.scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        imagem.setBackgroundColor(
+            try {
+                android.graphics.Color.parseColor(jogo.optString("cor", "#000000"))
+            } catch (e: IllegalArgumentException) {
+                android.graphics.Color.BLACK
+            }
+        )
+        try {
+            assets.open("uwu_loading").use {
+                imagem.setImageBitmap(android.graphics.BitmapFactory.decodeStream(it))
+            }
+        } catch (e: IOException) {
+            // sem imagem: fica só a cor
+        }
+        setContentView(imagem)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
