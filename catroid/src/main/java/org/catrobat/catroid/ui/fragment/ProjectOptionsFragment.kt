@@ -30,6 +30,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import org.catrobat.catroid.io.asynctask.ProjectSaver
 import android.provider.OpenableColumns
 import android.provider.DocumentsContract
 import android.text.Editable
@@ -194,6 +195,13 @@ class ProjectOptionsFragment : Fragment() {
             startActivityForResult(intent, REQUEST_ADDON)
         }
         binding.uwuAddonsVer.setOnClickListener { mostrarAddons() }
+        binding.uwuExportarApk.setOnClickListener {
+            val atual = project ?: return@setOnClickListener
+            ProjectSaver(atual, requireContext()).saveProjectAsync()
+            org.catrobat.catroid.uwu.UwuTelaExportar.mostrar(
+                requireContext(), atual.directory, atual.name
+            ) { intent, pedido -> startActivityForResult(intent, pedido) }
+        }
         binding.uwuPluginsProjeto.setOnClickListener {
             try {
                 escolherPlugins()
@@ -409,6 +417,15 @@ class ProjectOptionsFragment : Fragment() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         data ?: return
+        if (requestCode in org.catrobat.catroid.uwu.UwuTelaExportar.SALVAR_APK..
+            org.catrobat.catroid.uwu.UwuTelaExportar.ABRIR_CHAVE
+        ) {
+            val uri = data.data
+            if (resultCode == Activity.RESULT_OK && uri != null) {
+                org.catrobat.catroid.uwu.UwuTelaExportar.resultado(requireContext(), requestCode, uri)
+            }
+            return
+        }
         if (requestCode == REQUEST_ADDON && resultCode == Activity.RESULT_OK) {
             val varios = data.clipData
             if (varios != null) {
