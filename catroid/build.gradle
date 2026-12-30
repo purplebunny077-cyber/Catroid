@@ -44,6 +44,7 @@ plugins {
 
 repositories {
     mavenLocal()
+    google()
     mavenCentral()
     maven { url = "https://jitpack.io" }
 }
@@ -524,6 +525,7 @@ dependencies {
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
     implementation "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
     implementation 'org.luaj:luaj-jse:3.0.1'
+    implementation 'com.android.tools.build:apksig:8.7.3'
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64"
     natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
