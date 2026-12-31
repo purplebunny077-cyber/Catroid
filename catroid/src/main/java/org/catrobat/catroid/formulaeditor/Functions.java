@@ -41,7 +41,7 @@ public enum Functions {
 
 	ID_OF_DETECTED_OBJECT, OBJECT_WITH_ID_VISIBLE, FACE_NAME_WITH_THRESHOLD,
 
-	TECLA_APERTADA, TECLAS_JUNTAS, TECLA_SEQUENCIA;
+	TECLA_APERTADA, TECLAS_JUNTAS, TECLA_SEQUENCIA, UWU_SAVE_EVENTO;
 
 	private static final String TAG = Functions.class.getSimpleName();
 	public static final EnumSet<Functions> TEXT = EnumSet.of(LENGTH, LETTER, SUBTEXT, JOIN, JOIN3,
@@ -50,7 +50,8 @@ public enum Functions {
 			NUMBER_OF_ITEMS, FLATTEN);
 	public static final EnumSet<Functions> BOOLEAN = EnumSet.of(TRUE, FALSE, CONTAINS,
 			MULTI_FINGER_TOUCHED, COLLIDES_WITH_COLOR, COLOR_TOUCHES_COLOR, COLOR_EQUALS_COLOR,
-			TECLA_APERTADA, TECLAS_JUNTAS, TECLA_SEQUENCIA);
+			TECLA_APERTADA, TECLAS_JUNTAS, TECLA_SEQUENCIA,
+			UWU_SAVE_EVENTO);
 
 	public static boolean isFunction(String value) {
 		return EnumUtils.isValidEnum(Functions.class, value);
