@@ -436,6 +436,7 @@ public final class XstreamSerializer {
 		xstream.alias("script", WhenClonedScript.class);
 		xstream.alias("script", WhenScript.class);
 		xstream.alias("script", WhenConditionScript.class);
+		xstream.alias("script", org.catrobat.catroid.content.UwuSaveScript.class);
 		xstream.alias("script", org.catrobat.catroid.content.UwuTeclaScript.class);
 		xstream.alias("script", WhenNfcScript.class);
 		xstream.alias("script", BroadcastScript.class);
@@ -448,6 +449,8 @@ public final class XstreamSerializer {
 		xstream.alias("brick", AddItemToUserListBrick.class);
 		xstream.alias("brick", ArcBrick.class);
 		xstream.alias("brick", AskBrick.class);
+		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuSaveBrick.class);
+		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuQuandoSaveBrick.class);
 		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuBlocoPluginBrick.class);
 		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuLuaBrick.class);
 		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuRepetirSoltarBrick.class);
