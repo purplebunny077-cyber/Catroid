@@ -454,6 +454,9 @@ public class FormulaElement implements Serializable {
 		}
 
 		switch (function) {
+			case UWU_SAVE_EVENTO:
+				return booleanToDouble(org.catrobat.catroid.uwu.UwuSave.aconteceu(
+						String.valueOf(arguments.get(0)), String.valueOf(arguments.get(1))));
 			case TECLA_APERTADA:
 				return booleanToDouble(org.catrobat.catroid.uwu.UwuTeclado
 						.apertada(String.valueOf(arguments.get(0))));
