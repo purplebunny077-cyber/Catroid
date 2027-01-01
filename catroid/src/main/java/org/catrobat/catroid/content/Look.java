@@ -956,3 +956,4 @@ public class Look extends Image {
 	public float getBrightness() {
 		return brightness;
 	}
+}
