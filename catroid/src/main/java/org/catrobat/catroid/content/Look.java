@@ -418,7 +418,7 @@ public class Look extends Image {
 	@Override
 	public void act(float delta) {
 		scheduler.tick(delta);
-		if (sprite != null) {
+		if (sprite != null && !org.catrobat.catroid.uwu.UwuPausa.parado(this)) {
 			sprite.runningStitch.update();
 			sprite.evaluateConditionScriptTriggers();
 		}
@@ -956,4 +956,3 @@ public class Look extends Image {
 	public float getBrightness() {
 		return brightness;
 	}
-}
