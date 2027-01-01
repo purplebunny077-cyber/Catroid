@@ -1028,6 +1028,13 @@ public class ActionFactory extends Actions {
 		return action;
 	}
 
+	public Action createUwuPausaAction(Sprite sprite, int tipo) {
+		org.catrobat.catroid.content.actions.UwuPausaAction action =
+				new org.catrobat.catroid.content.actions.UwuPausaAction();
+		action.configurar(sprite, tipo);
+		return action;
+	}
+
 	public Action createAskAction(Sprite sprite, SequenceAction sequence, Formula questionFormula,
 			UserVariable answerVariable) {
 		AskAction action = Actions.action(AskAction.class);
