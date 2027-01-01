@@ -449,6 +449,7 @@ public final class XstreamSerializer {
 		xstream.alias("brick", AddItemToUserListBrick.class);
 		xstream.alias("brick", ArcBrick.class);
 		xstream.alias("brick", AskBrick.class);
+		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuPausaBrick.class);
 		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuSaveBrick.class);
 		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuQuandoSaveBrick.class);
 		xstream.alias("brick", org.catrobat.catroid.content.bricks.UwuBlocoPluginBrick.class);
