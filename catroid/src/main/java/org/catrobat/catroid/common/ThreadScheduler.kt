@@ -102,7 +102,9 @@ class ThreadScheduler(private val actor: Actor) {
         var index = 0
         while (index < actions.size) {
             val action = actions[index]
-            if (state == RUNNING && action.act(delta)) {
+            if (state == RUNNING && org.catrobat.catroid.uwu.UwuPausa.podeRodar(actor, action) &&
+                action.act(delta)
+            ) {
                 stopQueue.add(action)
             }
             index++
