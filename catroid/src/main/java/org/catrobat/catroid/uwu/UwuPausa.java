@@ -7,7 +7,6 @@ import org.catrobat.catroid.content.Script;
 import org.catrobat.catroid.content.WhenScript;
 import org.catrobat.catroid.content.WhenTouchDownScript;
 import org.catrobat.catroid.content.actions.ScriptSequenceAction;
-import org.catrobat.catroid.io.SoundManager;
 import org.catrobat.catroid.stage.StageActivity;
 
 import java.util.Collections;
@@ -40,13 +39,11 @@ public final class UwuPausa {
 	public static void pausar() {
 		conferirJogo();
 		pausado = true;
-		SoundManager.getInstance().pause();
 	}
 
 	public static void play() {
 		conferirJogo();
 		pausado = false;
-		SoundManager.getInstance().resume();
 	}
 
 	public static void congelar(Actor objeto) {
